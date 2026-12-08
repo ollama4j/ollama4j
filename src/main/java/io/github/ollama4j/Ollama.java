@@ -92,8 +92,9 @@ public class Ollama {
     /**
      * The maximum number of retries for tool calls during chat interactions.
      *
-     * <p>This value controls how many times the API will attempt to call a tool in the event of a
-     * failure. Default is 3.
+     * <p>A retry is a round in which the model calls a tool that it already called in an earlier
+     * round of the same chat. Calls to tools not yet used in the chat are not counted, so a model
+     * may use as many different tools as it needs. Default is 3.
      */
     @Setter private int maxChatToolCallRetries = 3;
 
@@ -1148,11 +1149,18 @@ public class Ollama {
                     result.getResponseModel().getMessage().getToolCalls();
 
             int toolCallTries = 0;
+            Set<String> calledToolNames = new HashSet<>();
             while (toolCalls != null
                     && !toolCalls.isEmpty()
                     && toolCallTries < maxChatToolCallRetries) {
+                boolean repeatedToolCall = false;
+                Set<String> roundToolNames = new HashSet<>();
                 for (OllamaChatToolCalls toolCall : toolCalls) {
                     String toolName = toolCall.getFunction().getName();
+                    if (calledToolNames.contains(toolName)) {
+                        repeatedToolCall = true;
+                    }
+                    roundToolNames.add(toolName);
                     for (Tools.Tool t : request.getTools()) {
                         if (t.getToolSpec().getName().equals(toolName)) {
                             ToolFunction toolFunction = t.getToolFunction();
@@ -1190,7 +1198,10 @@ public class Ollama {
                     result = requestCaller.callSync(request);
                 }
                 toolCalls = result.getResponseModel().getMessage().getToolCalls();
-                toolCallTries++;
+                calledToolNames.addAll(roundToolNames);
+                if (repeatedToolCall) {
+                    toolCallTries++;
+                }
             }
             return result;
         } catch (InterruptedException e) {
