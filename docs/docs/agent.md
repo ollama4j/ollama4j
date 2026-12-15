@@ -44,7 +44,7 @@ Specify everything about your agent—what LLM it uses, its “personality,” a
 | `customPrompt`          | _(optional)_ System prompt—instructions or persona for your agent.                             |
 | `tools`                 | List of tools the agent can use. Each tool entry describes the name, function, and parameters. |
 | `toolFunctionFQCN`      | Fully qualified Java class name implementing the tool logic. Must be present on classpath.     |
-| `requestTimeoutSeconds` | _(optional)_ How long (seconds) to wait for agent replies.                                     |
+| `requestTimeoutSeconds` | _(optional)_ Timeout for agent replies in seconds (default 120).                                |
 
 YAML makes it effortless to configure and tweak your agent’s powers and behavior—no code changes needed!
 
