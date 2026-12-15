@@ -136,7 +136,7 @@ public class Agent {
                 agentTools.add(t);
             }
             Ollama ollama = new Ollama(agentSpec.getHost());
-            ollama.setRequestTimeoutSeconds(120);
+            ollama.setRequestTimeoutSeconds(agentSpec.getRequestTimeoutSeconds());
             ollama.pullModel(agentSpec.getModel());
             return new Agent(
                     agentSpec.getName(),
@@ -251,7 +251,7 @@ public class Agent {
         private String host;
         private String model;
         private String customPrompt;
-        private int requestTimeoutSeconds;
+        private int requestTimeoutSeconds = 120;
     }
 
     /**
