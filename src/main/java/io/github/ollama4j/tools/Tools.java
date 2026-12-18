@@ -77,10 +77,8 @@ public class Tools {
 
         @Override
         public String toString() {
-            ObjectNode node =
-                    com.fasterxml.jackson.databind.json.JsonMapper.builder()
-                            .build()
-                            .createObjectNode();
+            ObjectMapper mapper = com.fasterxml.jackson.databind.json.JsonMapper.builder().build();
+            ObjectNode node = mapper.createObjectNode();
             node.put("type", "object");
             if (properties != null) {
                 ObjectNode propsNode = node.putObject("properties");
@@ -97,6 +95,9 @@ public class Tools {
                                                         com.fasterxml.jackson.databind.node.TextNode
                                                                 ::new)
                                                 .collect(java.util.stream.Collectors.toList()));
+                    }
+                    if (prop.getItems() != null) {
+                        propNode.set("items", mapper.valueToTree(prop.getItems()));
                     }
                 }
             }
@@ -122,6 +123,10 @@ public class Tools {
         @JsonProperty("enum")
         @JsonInclude(JsonInclude.Include.NON_NULL)
         private List<String> enumValues;
+
+        /** Element schema of an {@code array} parameter, such as {@code {"type": "string"}}. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private Map<String, Object> items;
 
         @JsonIgnore private boolean required;
     }
