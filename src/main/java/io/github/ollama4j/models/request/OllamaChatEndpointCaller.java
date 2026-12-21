@@ -25,6 +25,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -109,7 +110,7 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
         StringBuilder responseBuffer = new StringBuilder();
         StringBuilder thinkingBuffer = new StringBuilder();
         OllamaChatResponseModel ollamaChatResponseModel = null;
-        List<OllamaChatToolCalls> wantedToolsForStream = null;
+        List<OllamaChatToolCalls> wantedToolsForStream = new ArrayList<>();
 
         try (BufferedReader reader =
                 new BufferedReader(
@@ -126,7 +127,8 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
                 if (body.stream
                         && ollamaChatResponseModel.getMessage() != null
                         && ollamaChatResponseModel.getMessage().getToolCalls() != null) {
-                    wantedToolsForStream = ollamaChatResponseModel.getMessage().getToolCalls();
+                    wantedToolsForStream.addAll(
+                            ollamaChatResponseModel.getMessage().getToolCalls());
                 }
                 if (finished && body.stream) {
                     ollamaChatResponseModel.getMessage().setResponse(responseBuffer.toString());
@@ -150,7 +152,7 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
             LOG.error("Status code: {}", statusCode);
             throw new OllamaException(responseBuffer.toString());
         }
-        if (wantedToolsForStream != null && ollamaChatResponseModel != null) {
+        if (!wantedToolsForStream.isEmpty() && ollamaChatResponseModel != null) {
             ollamaChatResponseModel.getMessage().setToolCalls(wantedToolsForStream);
         }
         OllamaChatResult ollamaResult =
