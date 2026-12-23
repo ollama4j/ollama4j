@@ -48,8 +48,8 @@ jobs:
 
       - name: Publish to Maven Central
         env:
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        run: mvn deploy -Pci-cd -Dgpg.passphrase="$GPG_PASSPHRASE"
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: mvn deploy -Pci-cd
 
       - name: Upload JAR to release
         uses: actions/upload-release-asset@v1
