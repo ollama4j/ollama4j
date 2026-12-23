@@ -1267,10 +1267,10 @@ public class Ollama {
 
     /**
      * Registers tools based on the annotations found on the methods of the caller's class and its
-     * providers. This method scans the caller's class for the {@link OllamaToolService} annotation
+     * providers. This method scans the caller's class for the {@link io.github.ollama4j.tools.annotations.OllamaToolService} annotation
      * and recursively registers annotated tools from all the providers specified in the annotation.
      *
-     * @throws OllamaException if the caller's class is not annotated with {@link OllamaToolService}
+     * @throws OllamaException if the caller's class is not annotated with {@link io.github.ollama4j.tools.annotations.OllamaToolService}
      *     or if reflection-based instantiation or invocation fails
      */
     public void registerAnnotatedTools() throws OllamaException {
