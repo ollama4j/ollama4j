@@ -35,7 +35,7 @@ jobs:
       - name: Set up Ollama
         run: |
           curl --proto "=https" --tlsv1.2 -fsSL https://ollama.com/install.sh -o install.sh
-          echo "632ffadf4d035b3f1d6dccae9b5a2637261ee654dc21ac2c0551c8aa080b91e8  install.sh" | sha256sum -c -
+          echo "17659c2456c9e65a3b11056b76da51774911cb822f47bf44f7f3ecc0c40528a8  install.sh" | sha256sum -c -
           sh install.sh
           rm -f install.sh
 
