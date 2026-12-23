@@ -42,13 +42,41 @@ class TestOllamaGenerateRequest {
     }
 
     @Test
+    void testContextSerializesAsIntArrayAndRoundTrips() throws Exception {
+        com.fasterxml.jackson.databind.ObjectMapper mapper =
+                io.github.ollama4j.utils.Utils.getObjectMapper();
+        OllamaGenerateRequest request =
+                OllamaGenerateRequest.builder()
+                        .withModel("model")
+                        .withPrompt("prompt")
+                        .withContext(List.of(1, 2, 3))
+                        .build();
+        com.fasterxml.jackson.databind.JsonNode json =
+                mapper.readTree(mapper.writeValueAsString(request));
+        assertTrue(json.get("context").isArray());
+        assertEquals("[1,2,3]", json.get("context").toString());
+
+        io.github.ollama4j.models.generate.OllamaGenerateResponseModel response =
+                mapper.readValue(
+                        "{\"model\":\"m\",\"response\":\"r\",\"done\":true,\"context\":[4,5,6]}",
+                        io.github.ollama4j.models.generate.OllamaGenerateResponseModel.class);
+        OllamaGenerateRequest next =
+                OllamaGenerateRequest.builder()
+                        .withModel("model")
+                        .withPrompt("again")
+                        .withContext(response.getContext())
+                        .build();
+        assertEquals(List.of(4, 5, 6), next.getContext());
+    }
+
+    @Test
     void testBuilderMethods() {
         OllamaGenerateRequest request =
                 OllamaGenerateRequest.builder()
                         .withModel("model")
                         .withPrompt("prompt")
                         .withSystem("system")
-                        .withContext("context")
+                        .withContext(List.of(1, 2, 3))
                         .withTemplate("template")
                         .withStreaming(true)
                         .withKeepAlive("5m")
@@ -62,7 +90,7 @@ class TestOllamaGenerateRequest {
         assertEquals("model", request.getModel());
         assertEquals("prompt", request.getPrompt());
         assertEquals("system", request.getSystem());
-        assertEquals("context", request.getContext());
+        assertEquals(List.of(1, 2, 3), request.getContext());
         assertEquals("template", request.getTemplate());
         assertTrue(request.isStream());
         assertEquals("5m", request.getKeepAlive());

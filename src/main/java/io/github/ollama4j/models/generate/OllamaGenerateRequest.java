@@ -32,7 +32,7 @@ public class OllamaGenerateRequest extends OllamaCommonRequest implements Ollama
     private String suffix;
     private List<String> images;
     private String system;
-    private String context;
+    private List<Integer> context;
     private boolean raw;
 
     @com.fasterxml.jackson.databind.annotation.JsonSerialize(using = ThinkModeSerializer.class)
@@ -130,7 +130,7 @@ public class OllamaGenerateRequest extends OllamaCommonRequest implements Ollama
         return this;
     }
 
-    public OllamaGenerateRequest withContext(String context) {
+    public OllamaGenerateRequest withContext(List<Integer> context) {
         this.setContext(context);
         return this;
     }
