@@ -145,3 +145,26 @@ public class OllamaTest {
     }
 }
 ```
+
+---
+
+## Who's using Ollama4j?
+
+Ollama4j is used across open-source projects, tools, and academic research.
+
+| # | Project / Work | Description | Link |
+|---|----------------|-------------|------|
+| 1 | Datafaker | A library to generate fake data | [GitHub](https://github.com/datafaker-net/datafaker-experimental/tree/main/ollama-api) |
+| 2 | Vaadin Web UI | UI-Tester for interactions with Ollama via ollama4j | [GitHub](https://github.com/TEAMPB/ollama4j-vaadin-ui) |
+| 3 | ollama-translator | A Minecraft 1.20.6 Spigot plugin that translates all messages into a specific target language via Ollama | [GitHub](https://github.com/liebki/ollama-translator) |
+| 4 | AI Player | A Minecraft mod that adds an intelligent "second player" to the game | [GitHub](https://github.com/shasankp000/AI-Player) |
+| 5 | Ollama4j Web UI | A web UI for Ollama written in Java using Spring Boot, Vaadin, and Ollama4j | [GitHub](https://github.com/ollama4j/ollama4j-web-ui) |
+| 6 | JnsCLI | A command-line tool for Jenkins with AI-powered error analysis | [GitHub](https://github.com/mirum8/jnscli) |
+| 7 | Katie Backend | An open-source AI-based question-answering platform for private domain knowledge | [GitHub](https://github.com/wyona/katie-backend) |
+| 8 | Research Article | *Large language model based mutations in genetic improvement* — published on NIH / NCBI | [Website](https://pmc.ncbi.nlm.nih.gov/articles/PMC11750896/) |
+| 9 | M.Sc. Thesis — Aalto University | *Large language models in reverse engineering for annotating decompiled code* — a Ghidra extension that uses LLMs via ollama4j to annotate decompiled code for malware analysis and vulnerability research. By Olli Pasanen, February 2025. | [PDF](https://aaltodoc.aalto.fi/bitstreams/d51d1096-89d2-4086-8b46-d7e75ef963f6/download) |
+| 10 | Research Article — Springer | *Enhancing search-based testing with LLMs for finding bugs in system simulators* — introduces SearchSYS, a tool that uses LLMs via ollama4j to generate C programs as fuzzing seeds for testing the gem5 CPU simulator, discovering 21 new bugs. Published in *Automated Software Engineering*, Vol. 32 No. 2, July 2025. By Dakhama, Even-Mendoza, Langdon, Menéndez, Petke. | [Springer](https://link.springer.com/article/10.1007/s10515-025-00531-7) |
+| 11 | Future AGI — TraceAI | An LLM observability platform that provides `TracedOllamaAPI`, a tracing wrapper around ollama4j for capturing chat and embedding spans in Java applications, with token usage, model metadata, and request/response content exported to the Future AGI platform. | [Docs](https://docs.futureagi.com/docs/integrations/traceai/java/llm-providers/) |
+| 12 | Conference Talk — Community Over Code Glasgow 2026 | *Groovy and AI* — a conference talk that covers using ollama4j within Apache Groovy for local LLM integration. Ollama4j is demonstrated from [33:45 to 36:50](https://www.youtube.com/watch?v=E-zUXtKaZLs&t=2025s). | [YouTube](https://www.youtube.com/watch?v=E-zUXtKaZLs&t=2025s) |
+| 13 | Conference Talk — JavaOne 2026 | *Caching for Agentic Java Systems: Internal, Distributed, and Semantic* — a talk by Dmitry Polyakovsky covering in-process (Caffeine), distributed (Redisson/Valkey), and semantic (vector similarity) caching layers for Java LLM applications, with ollama4j featured from [44:55 to 47:54](https://www.youtube.com/watch?v=YPxMiaXToWs&t=2695s). | [YouTube](https://www.youtube.com/watch?v=YPxMiaXToWs&t=2695s) |
+| 14 | 🏆 Apache Flink Agents | **Apache Flink Agents** is an official Apache Software Foundation project — an Agentic AI framework built on Apache Flink. Ollama4j is a first-class integration, powering the Ollama chat-model provider alongside OpenAI, Anthropic, Google Gemini, AWS Bedrock, and WatsonX. | [GitHub](https://github.com/apache/flink-agents) |

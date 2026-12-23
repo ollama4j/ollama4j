@@ -334,6 +334,10 @@ If you like or are use this project, please give us a ⭐. It's a free way to sh
 | 10 | B4X               | A set of simple and powerful RAD tool for Desktop and Server development                                                                                           | [Website](https://www.b4x.com/android/forum/threads/ollama4j-library-pnd_ollama4j-your-local-offline-llm-like-chatgpt.165003/)                                                                |
 | 11 | Research Article  | Article: `Large language model based mutations in genetic improvement` - published on National Library of Medicine (National Center for Biotechnology Information) | [Website](https://pmc.ncbi.nlm.nih.gov/articles/PMC11750896/)                                                                                                                                 |
 | 12 | renaime           | A LLaVa powered tool that automatically renames image files having messy file names.                                                                               | [Website](https://devpost.com/software/renaime)                                                                                                                                               |
+| 13 | M.Sc. Thesis — Aalto University | Thesis: *Large language models in reverse engineering for annotating decompiled code* — implements a [Ghidra](https://ghidra-sre.org/) extension that uses LLMs via ollama4j to automatically annotate decompiled code, targeting malware analysis and black-box vulnerability research. By Olli Pasanen, February 2025. | [PDF](https://aaltodoc.aalto.fi/bitstreams/d51d1096-89d2-4086-8b46-d7e75ef963f6/download) |
+| 14 | Research Article — Springer | Article: *Enhancing search-based testing with LLMs for finding bugs in system simulators* — introduces SearchSYS, a tool that uses LLMs via ollama4j to generate C programs as fuzzing seeds for testing the gem5 CPU simulator, discovering 21 new bugs. Published in *Automated Software Engineering*, Vol. 32 No. 2, July 2025. By Dakhama, Even-Mendoza, Langdon, Menéndez, Petke. | [Springer](https://link.springer.com/article/10.1007/s10515-025-00531-7) |
+| 15 | Future AGI — TraceAI | An LLM observability platform that provides `TracedOllamaAPI`, a tracing wrapper around ollama4j for capturing chat and embedding spans in Java applications, with token usage, model metadata, and request/response content exported to the Future AGI platform. | [Docs](https://docs.futureagi.com/docs/integrations/traceai/java/llm-providers/) |
+| 16 | 🏆 Apache Flink Agents | **Apache Flink Agents** is an official Apache Software Foundation project — an Agentic AI framework built on Apache Flink. Ollama4j is a first-class integration, powering the Ollama chat-model provider alongside OpenAI, Anthropic, Google Gemini, AWS Bedrock, and WatsonX. | [GitHub](https://github.com/apache/flink-agents) |
 
 ## Growth
 
@@ -393,6 +397,20 @@ Ollama4j has been featured in a number of articles and community posts—huge th
 - **From Llamas to Lightsabers: AI in Java** — [Post by Lutske (LinkedIn)](https://www.linkedin.com/posts/lutske_utrechtjug-tameyourllama-java-activity-7386315122748706816-6A_j)
 - **LlamaFX Project** — [LinkedIn post by William Antônio Siqueira](https://www.linkedin.com/posts/william-ant%C3%B4nio-siqueira-968bba14_yesterday-i-started-a-pet-project-to-test-activity-7311293892551712768-hWcD)
 - **Exploring AI with Groovy™** — [LinkedIn post by Paul William King](https://www.linkedin.com/posts/paulwilliamking_embabel-groovylang-ollama4j-activity-7383995871564226561-ZHzt) and [Groovy blog](https://groovy.apache.org/blog/groovy-ai)
+- **Groovy and AI** — 🎤 [Community Over Code Glasgow 2026 (from 33:45)](https://www.youtube.com/watch?v=E-zUXtKaZLs&t=2025s)
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=E-zUXtKaZLs&t=2025s" target="_blank">
+    <img src="https://img.youtube.com/vi/E-zUXtKaZLs/0.jpg" alt="Groovy and AI — Community Over Code Glasgow 2026"/>
+  </a>
+</p>
+- **Caching for Agentic Java Systems: Internal, Distributed, and Semantic** — 🎤 [JavaOne 2026, by Dmitry Polyakovsky (from 44:55)](https://www.youtube.com/watch?v=YPxMiaXToWs&t=2695s)
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=YPxMiaXToWs&t=2695s" target="_blank">
+    <img src="https://img.youtube.com/vi/YPxMiaXToWs/0.jpg" alt="Caching for Agentic Java Systems — JavaOne 2026"/>
+  </a>
+</p>
 
 ### Appreciate the work?
 
