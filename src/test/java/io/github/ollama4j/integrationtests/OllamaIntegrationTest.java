@@ -1356,28 +1356,26 @@ class OllamaIntegrationTest {
         for (int i = 0; i < numThreads; i++) {
             final int threadId = i;
             Thread thread =
-                    new Thread(
-                            () -> {
-                                try {
-                                    OllamaChatRequest builder =
-                                            OllamaChatRequest.builder()
-                                                    .withModel(GENERAL_PURPOSE_MODEL);
-                                    OllamaChatRequest requestModel =
-                                            builder.withMessage(
-                                                            OllamaChatMessageRole.USER,
-                                                            "Hello from thread "
-                                                                    + threadId
-                                                                    + ". What is 2+2?")
-                                                    .build();
-                                    requestModel.setUseTools(false);
-                                    OllamaChatResult result = api.chat(requestModel, null);
-                                    results.add(result);
-                                } catch (Exception e) {
-                                    exceptions.add(e);
-                                } finally {
-                                    latch.countDown();
-                                }
-                            });
+                    new Thread(() -> {
+                        try {
+                            OllamaChatRequest builder =
+                                    OllamaChatRequest.builder().withModel(GENERAL_PURPOSE_MODEL);
+                            OllamaChatRequest requestModel =
+                                    builder.withMessage(
+                                                    OllamaChatMessageRole.USER,
+                                                    "Hello from thread "
+                                                            + threadId
+                                                            + ". What is 2+2?")
+                                            .build();
+                            requestModel.setUseTools(false);
+                            OllamaChatResult result = api.chat(requestModel, null);
+                            results.add(result);
+                        } catch (Exception e) {
+                            exceptions.add(e);
+                        } finally {
+                            latch.countDown();
+                        }
+                    });
             thread.start();
         }
 
@@ -1445,32 +1443,30 @@ class EmployeeFinderToolSpec {
                                                                 .required(true)
                                                                 .build())))
                                 .build())
-                .toolFunction(
-                        arguments -> {
-                            String address = null;
-                            String employeeName = null;
-                            try {
-                                employeeName = arguments.get("employee-name").toString();
-                            } catch (Exception e) {
-                                employeeName = "Mr. LLoyd Llama";
-                            }
-                            try {
-                                address = arguments.get("employee-address").toString();
-                            } catch (Exception e) {
-                                address = "Somewhere on earth.";
-                            }
+                .toolFunction(arguments -> {
+                    String address = null;
+                    String employeeName = null;
+                    try {
+                        employeeName = arguments.get("employee-name").toString();
+                    } catch (Exception e) {
+                        employeeName = "Mr. LLoyd Llama";
+                    }
+                    try {
+                        address = arguments.get("employee-address").toString();
+                    } catch (Exception e) {
+                        address = "Somewhere on earth.";
+                    }
 
-                            Random random = new Random();
-                            long min = 1_000_000_000L;
-                            long max = 9_999_999_999L;
-                            String phone =
-                                    String.valueOf(
-                                            min + ((long) (random.nextDouble() * (max - min))));
+                    Random random = new Random();
+                    long min = 1_000_000_000L;
+                    long max = 9_999_999_999L;
+                    String phone =
+                            String.valueOf(min + ((long) (random.nextDouble() * (max - min))));
 
-                            return String.format(
-                                    "Employee Details {ID: %s, Name: %s, Address: %s, Phone: %s}",
-                                    UUID.randomUUID(), employeeName, address, phone);
-                        })
+                    return String.format(
+                            "Employee Details {ID: %s, Name: %s, Address: %s, Phone: %s}",
+                            UUID.randomUUID(), employeeName, address, phone);
+                })
                 .build();
     }
 }

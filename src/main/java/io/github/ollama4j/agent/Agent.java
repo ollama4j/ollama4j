@@ -166,14 +166,13 @@ public class Agent {
                 tools.isEmpty()
                         ? ""
                         : tools.stream()
-                                .map(
-                                        t ->
-                                                String.format(
-                                                        "- %s: %s",
-                                                        t.getToolSpec().getName(),
-                                                        t.getToolSpec().getDescription() != null
-                                                                ? t.getToolSpec().getDescription()
-                                                                : "No description"))
+                                .map(t ->
+                                        String.format(
+                                                "- %s: %s",
+                                                t.getToolSpec().getName(),
+                                                t.getToolSpec().getDescription() != null
+                                                        ? t.getToolSpec().getDescription()
+                                                        : "No description"))
                                 .reduce((a, b) -> a + "\n" + b)
                                 .map(desc -> "\nYou have access to the following tools:\n" + desc)
                                 .orElse("");
