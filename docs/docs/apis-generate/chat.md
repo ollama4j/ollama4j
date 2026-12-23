@@ -80,6 +80,24 @@ Shhh!
 :::
 
 
+## Error handling
+
+When the Ollama server returns an HTTP error status (such as `503 Service Unavailable`, `429 Too Many Requests`, `403 Forbidden`, or `404 Not Found`), ollama4j throws an `OllamaException` whose message contains the error body from the server response. This means you can distinguish and act on specific server-reported errors:
+
+```java
+import io.github.ollama4j.exceptions.OllamaException;
+
+try {
+    OllamaChatResult result = ollama.chat(request, null);
+} catch (OllamaException e) {
+    // e.getMessage() contains the server's error description,
+    // e.g. "server busy, please try again" for a 503 response
+    System.err.println("Ollama error: " + e.getMessage());
+}
+```
+
+This applies to all HTTP error codes, not only `404`.
+
 ## Create a conversation about an image (requires a vision model)
 
 Let's use this image:
