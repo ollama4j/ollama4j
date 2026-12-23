@@ -1678,12 +1678,11 @@ public class Ollama {
                                 .description(mcpTool.description())
                                 .parameters(params)
                                 .build())
-                .toolFunction(
-                        arguments -> {
-                            CallToolResult result =
-                                    this.callMCPTool(mcpServerName, mcpTool.name(), arguments);
-                            return result.toString();
-                        })
+                .toolFunction(arguments -> {
+                    CallToolResult result =
+                            this.callMCPTool(mcpServerName, mcpTool.name(), arguments);
+                    return result.toString();
+                })
                 .isMCPTool(true)
                 .mcpServerName(mcpServerName)
                 .mcpServerParameters(serverParameters)

@@ -30,14 +30,13 @@ class TestModelPullResponseSerialization extends AbstractSerializationTest<Model
         // This is the exact error JSON from GitHub issue #138
         String errorJson =
                 "{\"error\":\"pull model manifest: 412: \\n"
-                    + "\\n"
-                    + "The model you are attempting to pull requires a newer version of Ollama.\\n"
-                    + "\\n"
-                    + "Please download the latest version at:\\n"
-                    + "\\n"
-                    + "\\thttps://ollama.com/download\\n"
-                    + "\\n"
-                    + "\"}";
+                        + "\\nThe model you are attempting to pull requires a newer version of"
+                        + " Ollama.\\n"
+                        + "\\nPlease download the latest version at:\\n"
+                        + "\\n"
+                        + "\\thttps://ollama.com/download\\n"
+                        + "\\n"
+                        + "\"}";
 
         ModelPullResponse response = deserialize(errorJson, ModelPullResponse.class);
 
