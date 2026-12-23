@@ -41,6 +41,19 @@ Notes:
 - When useTools is false, ollama4j auto‑executes tools and loops internally until tools are resolved or max retries is reached.
 - When useTools is true, ollama4j will not execute tools; you are responsible for invoking tools and passing results back as TOOL messages, then re‑calling chat() to continue.
 
+### Tool call retry behaviour
+
+When auto-execution is enabled, ollama4j tracks repeated tool calls to protect against infinite loops. The `maxChatToolCallRetries` limit applies only to **repeated** calls — a call is counted as a retry only when the model invokes the same tool with identical arguments as a previous round. Calling different tools, or the same tool with different arguments, is never counted against the retry limit, so a chain of distinct tool calls can proceed without hitting the ceiling.
+
+```java
+Ollama ollama = new Ollama("http://localhost:11434");
+ollama.setMaxChatToolCallRetries(5); // only identical repeated calls count toward this limit
+```
+
+### Tool calls in streaming chat
+
+Tool calls returned across multiple streamed chunks are all preserved and accumulated. If the model spreads tool call data across several streaming chunks, the final `OllamaChatResult` will contain the complete, merged list of tool calls from every chunk.
+
 ### Annotation-Based Tool Registration
 
 Ollama4j provides a declarative and convenient way to define and register tools using Java annotations and reflection.

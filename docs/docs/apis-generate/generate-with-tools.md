@@ -85,6 +85,55 @@ Lets also define a sample tool specification called **DBQueryFunction** for gett
 
 <CodeEmbed src="https://raw.githubusercontent.com/ollama4j/ollama4j-examples/refs/heads/main/src/main/java/io/github/ollama4j/examples/tools/toolspecs/EmployeeFinderToolSpec.java"/ >
 
+### Array parameters with `items`
+
+When a tool parameter has type `array`, you can describe the element type using the `items` field on `Tools.Property`. This follows the [JSON Schema](https://json-schema.org/understanding-json-schema/reference/array) `items` convention and is passed to the model as part of the tool specification.
+
+```java
+Tools.Property tagsParam = Tools.Property.builder()
+    .type("array")
+    .description("List of tags to apply")
+    .items(Map.of("type", "string"))
+    .build();
+```
+
+Nested arrays (arrays of arrays) are also supported:
+
+```java
+Tools.Property matrixParam = Tools.Property.builder()
+    .type("array")
+    .description("A matrix of integers")
+    .items(Map.of(
+        "type", "array",
+        "items", Map.of("type", "integer")
+    ))
+    .build();
+```
+
+If `items` is not set, the field is omitted from the serialised tool spec — there is no change in behaviour for non-array parameters.
+
+Tool definitions can also be loaded from JSON files. The `items` field is round-tripped correctly:
+
+```json
+{
+  "type": "function",
+  "function": {
+    "name": "add_tags",
+    "description": "Add tags to a note",
+    "parameters": {
+      "properties": {
+        "tags": {
+          "type": "array",
+          "description": "Tags to add",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["tags"]
+    }
+  }
+}
+```
+
 Now put it all together by registering the tools and prompting with tools.
 
 <CodeEmbed src="https://raw.githubusercontent.com/ollama4j/ollama4j-examples/refs/heads/main/src/main/java/io/github/ollama4j/examples/MultiToolRegistryExample.java"/ >

@@ -44,13 +44,25 @@ Specify everything about your agent—what LLM it uses, its “personality,” a
 | `customPrompt`          | _(optional)_ System prompt—instructions or persona for your agent.                             |
 | `tools`                 | List of tools the agent can use. Each tool entry describes the name, function, and parameters. |
 | `toolFunctionFQCN`      | Fully qualified Java class name implementing the tool logic. Must be present on classpath.     |
-| `requestTimeoutSeconds` | _(optional)_ Timeout for agent replies in seconds (default 120).                                |
+| `requestTimeoutSeconds` | _(optional)_ Timeout in seconds for each request to the Ollama server (default: `120`). Set this in your YAML when your model or tools need more time to respond. |
 
 YAML makes it effortless to configure and tweak your agent’s powers and behavior—no code changes needed!
 
 **Example agent YAML:**
 
 <CodeEmbed src="https://raw.githubusercontent.com/ollama4j/ollama4j-examples/refs/heads/main/src/main/resources/agent.yaml" language='yaml'/>
+
+:::note[requestTimeoutSeconds in YAML]
+Setting `requestTimeoutSeconds` in your agent YAML is fully honoured when loading the agent with `Agent.load()`. If omitted, the default of `120` seconds is used. Use this to increase the timeout for slow models or long-running tools without changing any Java code.
+
+```yaml
+name: my-agent
+host: http://localhost:11434
+model: llama3
+requestTimeoutSeconds: 45
+tools: []
+```
+:::
 
 ---
 

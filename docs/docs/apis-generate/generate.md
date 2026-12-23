@@ -67,3 +67,25 @@ You will get a response similar to:
 :::tip[LLM Response]
 HeroInfo(heroName=Batman, ageOfPerson=30)
 :::
+
+## Multi-turn generation with context
+
+Ollama's generate API supports a `context` field — an integer array returned in each response that encodes the conversation state. Pass it back in the next request to maintain context across turns without sending full message history.
+
+```java
+OllamaGenerateResponseModel first = ollama.generate(
+    OllamaGenerateRequest.builder()
+        .withModel("llama3")
+        .withPrompt("What is the capital of France?")
+        .build());
+
+// Pass the context from the first response into the next request
+OllamaGenerateResponseModel second = ollama.generate(
+    OllamaGenerateRequest.builder()
+        .withModel("llama3")
+        .withPrompt("What is its population?")
+        .withContext(first.getContext())  // List<Integer> — serialized correctly as a JSON int array
+        .build());
+```
+
+The `context` list is serialized as a JSON integer array in the outgoing request, which is what the Ollama server expects.
