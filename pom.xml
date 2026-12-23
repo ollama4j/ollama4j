@@ -332,15 +332,16 @@
 
     <distributionManagement>
         <repository>
-            <id>mvn-repo-id</id>
+            <id>central</id>
+            <url>https://central.sonatype.com/api/v1/publisher</url>
         </repository>
     </distributionManagement>
 
     <profiles>
         <profile>
-            <id>ossrh</id>
+            <id>release</id>
             <activation>
-                <activeByDefault>true</activeByDefault>
+                <activeByDefault>false</activeByDefault>
             </activation>
             <properties>
                 <gpg.executable>gpg2</gpg.executable>
@@ -353,10 +354,10 @@
                     <plugin>
                         <groupId>org.sonatype.central</groupId>
                         <artifactId>central-publishing-maven-plugin</artifactId>
-          <version>0.12.0</version>
+                        <version>0.12.0</version>
                         <extensions>true</extensions>
                         <configuration>
-                            <publishingServerId>mvn-repo-id</publishingServerId>
+                            <publishingServerId>central</publishingServerId>
                             <autoPublish>true</autoPublish>
                         </configuration>
                     </plugin>
@@ -479,10 +480,10 @@
                     <plugin>
                         <groupId>org.sonatype.central</groupId>
                         <artifactId>central-publishing-maven-plugin</artifactId>
-          <version>0.12.0</version>
+                        <version>0.12.0</version>
                         <extensions>true</extensions>
                         <configuration>
-                            <publishingServerId>mvn-repo-id</publishingServerId>
+                            <publishingServerId>central</publishingServerId>
                             <autoPublish>true</autoPublish>
                         </configuration>
                     </plugin>
