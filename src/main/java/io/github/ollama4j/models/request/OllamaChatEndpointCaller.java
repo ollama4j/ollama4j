@@ -199,6 +199,14 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
                                 .getError());
                 return true;
             default:
+                if (statusCode >= 400) {
+                    LOG.warn("Status code: {}", statusCode);
+                    responseBuffer.append(
+                            Utils.getObjectMapper()
+                                    .readValue(line, OllamaErrorResponse.class)
+                                    .getError());
+                    return true;
+                }
                 return false;
         }
     }
