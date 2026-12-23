@@ -12,7 +12,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.ollama4j.exceptions.OllamaException;
 import io.github.ollama4j.exceptions.RoleNotFoundException;
-import io.github.ollama4j.exceptions.ToolInvocationException;
 import io.github.ollama4j.metrics.MetricsRecorder;
 import io.github.ollama4j.models.chat.*;
 import io.github.ollama4j.models.embed.OllamaEmbedRequest;
@@ -25,30 +24,16 @@ import io.github.ollama4j.models.ps.ModelProcessesResult;
 import io.github.ollama4j.models.request.*;
 import io.github.ollama4j.models.response.*;
 import io.github.ollama4j.tools.*;
-import io.github.ollama4j.tools.annotations.OllamaToolService;
-import io.github.ollama4j.tools.annotations.ToolProperty;
-import io.github.ollama4j.tools.annotations.ToolSpec;
 import io.github.ollama4j.utils.Constants;
 import io.github.ollama4j.utils.Utils;
-import io.modelcontextprotocol.client.McpClient;
-import io.modelcontextprotocol.client.McpSyncClient;
-import io.modelcontextprotocol.client.transport.ServerParameters;
 import io.modelcontextprotocol.client.transport.StdioClientTransport;
-import io.modelcontextprotocol.json.McpJsonMapper;
-import io.modelcontextprotocol.spec.McpSchema.CallToolRequest;
-import io.modelcontextprotocol.spec.McpSchema.CallToolResult;
-import io.modelcontextprotocol.spec.McpSchema.ListToolsResult;
 import java.io.*;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.lang.reflect.Parameter;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -69,6 +54,7 @@ import org.slf4j.LoggerFactory;
 public class Ollama {
 
     private static final Logger LOG = LoggerFactory.getLogger(Ollama.class);
+    private static final String KEY_MODEL = "model";
 
     private final String host;
     private Auth auth;
@@ -195,17 +181,18 @@ public class Ollama {
         } catch (Exception e) {
             throw new OllamaException("Ping failed", e);
         } finally {
-            MetricsRecorder.record(
-                    url,
-                    "",
-                    false,
-                    ThinkMode.DISABLED,
-                    false,
-                    null,
-                    null,
-                    startTime,
-                    statusCode,
-                    out);
+            MetricsRecorder.recordMetrics(
+                    new MetricsRecorder.MetricsEvent(
+                            url,
+                            "",
+                            false,
+                            ThinkMode.DISABLED,
+                            false,
+                            null,
+                            null,
+                            startTime,
+                            statusCode,
+                            out));
         }
     }
 
@@ -222,23 +209,9 @@ public class Ollama {
         Object out = null;
         try {
             HttpClient httpClient = HttpClient.newHttpClient();
-            HttpRequest httpRequest = null;
-            try {
-                httpRequest =
-                        getRequestBuilderDefault(new URI(this.host + url))
-                                .header(
-                                        Constants.HttpConstants.HEADER_KEY_ACCEPT,
-                                        Constants.HttpConstants.APPLICATION_JSON)
-                                .header(
-                                        Constants.HttpConstants.HEADER_KEY_CONTENT_TYPE,
-                                        Constants.HttpConstants.APPLICATION_JSON)
-                                .GET()
-                                .build();
-            } catch (URISyntaxException e) {
-                throw new OllamaException(e.getMessage(), e);
-            }
-            HttpResponse<String> response = null;
-            response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+            HttpRequest httpRequest = buildGetRequest(url);
+            HttpResponse<String> response =
+                    httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
             statusCode = response.statusCode();
             String responseString = response.body();
             if (statusCode == 200) {
@@ -253,17 +226,34 @@ public class Ollama {
         } catch (Exception e) {
             throw new OllamaException("ps failed", e);
         } finally {
-            MetricsRecorder.record(
-                    url,
-                    "",
-                    false,
-                    ThinkMode.DISABLED,
-                    false,
-                    null,
-                    null,
-                    startTime,
-                    statusCode,
-                    out);
+            MetricsRecorder.recordMetrics(
+                    new MetricsRecorder.MetricsEvent(
+                            url,
+                            "",
+                            false,
+                            ThinkMode.DISABLED,
+                            false,
+                            null,
+                            null,
+                            startTime,
+                            statusCode,
+                            out));
+        }
+    }
+
+    private HttpRequest buildGetRequest(String url) throws OllamaException {
+        try {
+            return getRequestBuilderDefault(new URI(this.host + url))
+                    .header(
+                            Constants.HttpConstants.HEADER_KEY_ACCEPT,
+                            Constants.HttpConstants.APPLICATION_JSON)
+                    .header(
+                            Constants.HttpConstants.HEADER_KEY_CONTENT_TYPE,
+                            Constants.HttpConstants.APPLICATION_JSON)
+                    .GET()
+                    .build();
+        } catch (URISyntaxException e) {
+            throw new OllamaException(e.getMessage(), e);
         }
     }
 
@@ -307,17 +297,18 @@ public class Ollama {
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
         } finally {
-            MetricsRecorder.record(
-                    url,
-                    "",
-                    false,
-                    ThinkMode.DISABLED,
-                    false,
-                    null,
-                    null,
-                    startTime,
-                    statusCode,
-                    out);
+            MetricsRecorder.recordMetrics(
+                    new MetricsRecorder.MetricsEvent(
+                            url,
+                            "",
+                            false,
+                            ThinkMode.DISABLED,
+                            false,
+                            null,
+                            null,
+                            startTime,
+                            statusCode,
+                            out));
         }
     }
 
@@ -413,17 +404,18 @@ public class Ollama {
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
         } finally {
-            MetricsRecorder.record(
-                    url,
-                    "",
-                    false,
-                    ThinkMode.DISABLED,
-                    false,
-                    null,
-                    null,
-                    startTime,
-                    statusCode,
-                    out);
+            MetricsRecorder.recordMetrics(
+                    new MetricsRecorder.MetricsEvent(
+                            url,
+                            "",
+                            false,
+                            ThinkMode.DISABLED,
+                            false,
+                            null,
+                            null,
+                            startTime,
+                            statusCode,
+                            out));
         }
     }
 
@@ -505,17 +497,18 @@ public class Ollama {
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
         } finally {
-            MetricsRecorder.record(
-                    url,
-                    "",
-                    false,
-                    ThinkMode.DISABLED,
-                    false,
-                    null,
-                    null,
-                    startTime,
-                    statusCode,
-                    out);
+            MetricsRecorder.recordMetrics(
+                    new MetricsRecorder.MetricsEvent(
+                            url,
+                            "",
+                            false,
+                            ThinkMode.DISABLED,
+                            false,
+                            null,
+                            null,
+                            startTime,
+                            statusCode,
+                            out));
         }
     }
 
@@ -545,33 +538,35 @@ public class Ollama {
                 this.doPullModel(modelName, listener);
                 return;
             }
-            int numberOfRetries = 0;
-            long baseDelayMillis = 3000L; // 3 seconds base delay
-            while (numberOfRetries < numberOfRetriesForModelPull) {
-                try {
-                    this.doPullModel(modelName, listener);
-                    return;
-                } catch (OllamaException e) {
-                    handlePullRetry(
-                            modelName,
-                            numberOfRetries,
-                            numberOfRetriesForModelPull,
-                            baseDelayMillis);
-                    numberOfRetries++;
-                }
-            }
-            throw new OllamaException(
-                    "Failed to pull model "
-                            + modelName
-                            + " after "
-                            + numberOfRetriesForModelPull
-                            + " retries");
+            pullModelWithRetries(modelName, listener);
         } catch (InterruptedException ie) {
             Thread.currentThread().interrupt();
             throw new OllamaException("Thread was interrupted", ie);
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
         }
+    }
+
+    private void pullModelWithRetries(String modelName, ModelPullListener listener)
+            throws OllamaException, InterruptedException {
+        int numberOfRetries = 0;
+        long baseDelayMillis = 3000L; // 3 seconds base delay
+        while (numberOfRetries < numberOfRetriesForModelPull) {
+            try {
+                this.doPullModel(modelName, listener);
+                return;
+            } catch (OllamaException e) {
+                handlePullRetry(
+                        modelName, numberOfRetries, numberOfRetriesForModelPull, baseDelayMillis);
+                numberOfRetries++;
+            }
+        }
+        throw new OllamaException(
+                "Failed to pull model "
+                        + modelName
+                        + " after "
+                        + numberOfRetriesForModelPull
+                        + " retries");
     }
 
     /**
@@ -614,17 +609,18 @@ public class Ollama {
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
         } finally {
-            MetricsRecorder.record(
-                    url,
-                    "",
-                    false,
-                    ThinkMode.DISABLED,
-                    false,
-                    null,
-                    null,
-                    startTime,
-                    statusCode,
-                    out);
+            MetricsRecorder.recordMetrics(
+                    new MetricsRecorder.MetricsEvent(
+                            url,
+                            "",
+                            false,
+                            ThinkMode.DISABLED,
+                            false,
+                            null,
+                            null,
+                            startTime,
+                            statusCode,
+                            out));
         }
     }
 
@@ -705,17 +701,18 @@ public class Ollama {
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
         } finally {
-            MetricsRecorder.record(
-                    url,
-                    "",
-                    false,
-                    ThinkMode.DISABLED,
-                    false,
-                    null,
-                    null,
-                    startTime,
-                    statusCode,
-                    out);
+            MetricsRecorder.recordMetrics(
+                    new MetricsRecorder.MetricsEvent(
+                            url,
+                            "",
+                            false,
+                            ThinkMode.DISABLED,
+                            false,
+                            null,
+                            null,
+                            startTime,
+                            statusCode,
+                            out));
         }
     }
 
@@ -754,7 +751,7 @@ public class Ollama {
             String responseBody = response.body();
             out = responseBody;
             if (statusCode == 404
-                    && responseBody.contains("model")
+                    && responseBody.contains(KEY_MODEL)
                     && responseBody.contains("not found")) {
                 return;
             }
@@ -767,17 +764,18 @@ public class Ollama {
         } catch (Exception e) {
             throw new OllamaException(statusCode + " - " + out, e);
         } finally {
-            MetricsRecorder.record(
-                    url,
-                    "",
-                    false,
-                    ThinkMode.DISABLED,
-                    false,
-                    null,
-                    null,
-                    startTime,
-                    statusCode,
-                    out);
+            MetricsRecorder.recordMetrics(
+                    new MetricsRecorder.MetricsEvent(
+                            url,
+                            "",
+                            false,
+                            ThinkMode.DISABLED,
+                            false,
+                            null,
+                            null,
+                            startTime,
+                            statusCode,
+                            out));
         }
     }
 
@@ -792,13 +790,13 @@ public class Ollama {
      */
     public void unloadModel(String modelName) throws OllamaException {
         long startTime = System.currentTimeMillis();
-        String url = "/api/generate";
+        String url = OllamaGenerateEndpointCaller.ENDPOINT;
         int statusCode = -1;
         Object out = null;
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             Map<String, Object> jsonMap = new java.util.HashMap<>();
-            jsonMap.put("model", modelName);
+            jsonMap.put(KEY_MODEL, modelName);
             jsonMap.put("keep_alive", 0);
             String jsonData = objectMapper.writeValueAsString(jsonMap);
             HttpRequest request =
@@ -838,17 +836,18 @@ public class Ollama {
             LOG.debug("Unload failed: {} - {}", statusCode, out);
             throw new OllamaException(statusCode + " - " + out, e);
         } finally {
-            MetricsRecorder.record(
-                    url,
-                    "",
-                    false,
-                    ThinkMode.DISABLED,
-                    false,
-                    null,
-                    null,
-                    startTime,
-                    statusCode,
-                    out);
+            MetricsRecorder.recordMetrics(
+                    new MetricsRecorder.MetricsEvent(
+                            url,
+                            "",
+                            false,
+                            ThinkMode.DISABLED,
+                            false,
+                            null,
+                            null,
+                            startTime,
+                            statusCode,
+                            out));
         }
     }
 
@@ -889,17 +888,18 @@ public class Ollama {
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
         } finally {
-            MetricsRecorder.record(
-                    url,
-                    "",
-                    false,
-                    ThinkMode.DISABLED,
-                    false,
-                    null,
-                    null,
-                    startTime,
-                    statusCode,
-                    out);
+            MetricsRecorder.recordMetrics(
+                    new MetricsRecorder.MetricsEvent(
+                            url,
+                            "",
+                            false,
+                            ThinkMode.DISABLED,
+                            false,
+                            null,
+                            null,
+                            startTime,
+                            statusCode,
+                            out));
         }
     }
 
@@ -950,7 +950,7 @@ public class Ollama {
     public OllamaImageResult generateImage(OllamaGenerateImageRequest request)
             throws OllamaException {
         long startTime = System.currentTimeMillis();
-        String url = "/api/generate";
+        String url = OllamaGenerateEndpointCaller.ENDPOINT;
         int statusCode = -1;
         Object out = null;
         try {
@@ -980,32 +980,12 @@ public class Ollama {
             String line;
             OllamaImageResult finalResult = null;
             while ((line = reader.readLine()) != null) {
-                if (line.trim().isEmpty()) continue;
-
-                // Try to detect a "done": true final response to return as OllamaImageResult
-                try {
-                    // Attempt to parse any response as an OllamaImageResult, keep latest
-                    // "done":true one
-                    OllamaImageResult result =
-                            Utils.getObjectMapper().readValue(line, OllamaImageResult.class);
-                    if (result.getCompleted() != null && result.getTotal() != null) {
-                        int progressPercentage =
-                                (int) ((result.getCompleted() * 100f) / result.getTotal());
-                        LOG.debug(
-                                "["
-                                        + result.getCompleted()
-                                        + " of "
-                                        + result.getTotal()
-                                        + " steps complete] - "
-                                        + progressPercentage
-                                        + "%");
-                    }
+                if (!line.trim().isEmpty()) {
+                    OllamaImageResult result = parseImageStreamLine(line);
                     if (result != null && result.isDone()) {
                         finalResult = result;
                         break; // Stream complete
                     }
-                } catch (Exception ignore) {
-                    // May be an intermediate/status update, not full object, or parse error
                 }
             }
 
@@ -1014,20 +994,43 @@ public class Ollama {
             } else {
                 throw new OllamaException("Did not receive a valid image result.");
             }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new OllamaException("Thread was interrupted", e);
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
         } finally {
-            MetricsRecorder.record(
-                    url,
-                    request.getModel(),
-                    false,
-                    ThinkMode.DISABLED,
-                    false,
-                    null,
-                    null,
-                    startTime,
-                    statusCode,
-                    out);
+            MetricsRecorder.recordMetrics(
+                    new MetricsRecorder.MetricsEvent(
+                            url,
+                            request.getModel(),
+                            false,
+                            ThinkMode.DISABLED,
+                            false,
+                            null,
+                            null,
+                            startTime,
+                            statusCode,
+                            out));
+        }
+    }
+
+    private OllamaImageResult parseImageStreamLine(String line) {
+        try {
+            OllamaImageResult result =
+                    Utils.getObjectMapper().readValue(line, OllamaImageResult.class);
+            if (result.getCompleted() != null && result.getTotal() != null) {
+                int progressPercentage = (int) ((result.getCompleted() * 100f) / result.getTotal());
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug(
+                            "[{} of {} steps complete] - {}%",
+                            result.getCompleted(), result.getTotal(), progressPercentage);
+                }
+            }
+            return result;
+        } catch (Exception ignore) {
+            // May be an intermediate/status update, not full object, or parse error
+            return null;
         }
     }
 
@@ -1090,7 +1093,7 @@ public class Ollama {
     public OllamaAsyncResultStreamer generateAsync(
             String model, String prompt, boolean raw, ThinkMode think) throws OllamaException {
         long startTime = System.currentTimeMillis();
-        String url = "/api/generate";
+        String url = OllamaGenerateEndpointCaller.ENDPOINT;
         int statusCode = -1;
         try {
             OllamaGenerateRequest ollamaRequestModel = new OllamaGenerateRequest(model, prompt);
@@ -1107,8 +1110,9 @@ public class Ollama {
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
         } finally {
-            MetricsRecorder.record(
-                    url, model, raw, think, true, null, null, startTime, statusCode, null);
+            MetricsRecorder.recordMetrics(
+                    new MetricsRecorder.MetricsEvent(
+                            url, model, raw, think, true, null, null, startTime, statusCode, null));
         }
     }
 
@@ -1129,7 +1133,6 @@ public class Ollama {
         try {
             OllamaChatEndpointCaller requestCaller =
                     new OllamaChatEndpointCaller(host, auth, requestTimeoutSeconds);
-            OllamaChatResult result;
 
             // only add tools if tools flag is set
             if (request.isUseTools()) {
@@ -1137,12 +1140,7 @@ public class Ollama {
                 request.getTools().addAll(toolRegistry.getRegisteredTools());
             }
 
-            if (tokenHandler != null) {
-                request.setStream(true);
-                result = requestCaller.call(request, tokenHandler);
-            } else {
-                result = requestCaller.callSync(request);
-            }
+            OllamaChatResult result = executeChatCall(requestCaller, request, tokenHandler);
 
             // check if toolCallIsWanted
             List<OllamaChatToolCalls> toolCalls =
@@ -1153,52 +1151,10 @@ public class Ollama {
             while (toolCalls != null
                     && !toolCalls.isEmpty()
                     && toolCallTries < maxChatToolCallRetries) {
-                boolean repeatedToolCall = false;
-                Set<String> roundToolNames = new HashSet<>();
-                for (OllamaChatToolCalls toolCall : toolCalls) {
-                    String toolName = toolCall.getFunction().getName();
-                    if (calledToolNames.contains(toolName)) {
-                        repeatedToolCall = true;
-                    }
-                    roundToolNames.add(toolName);
-                    for (Tools.Tool t : request.getTools()) {
-                        if (t.getToolSpec().getName().equals(toolName)) {
-                            ToolFunction toolFunction = t.getToolFunction();
-                            if (toolFunction == null) {
-                                throw new ToolInvocationException(
-                                        "Tool function not found: " + toolName);
-                            }
-                            LOG.debug(
-                                    "Invoking tool {} with arguments: {}",
-                                    toolCall.getFunction().getName(),
-                                    toolCall.getFunction().getArguments());
-                            Map<String, Object> arguments = toolCall.getFunction().getArguments();
-                            Object res = toolFunction.apply(arguments);
-                            String argumentKeys =
-                                    arguments.keySet().stream()
-                                            .map(Object::toString)
-                                            .collect(Collectors.joining(", "));
-                            request.getMessages()
-                                    .add(
-                                            new OllamaChatMessage(
-                                                    OllamaChatMessageRole.TOOL,
-                                                    "[TOOL_RESULTS] "
-                                                            + toolName
-                                                            + "("
-                                                            + argumentKeys
-                                                            + "): "
-                                                            + res
-                                                            + " [/TOOL_RESULTS]"));
-                        }
-                    }
-                }
-                if (tokenHandler != null) {
-                    result = requestCaller.call(request, tokenHandler);
-                } else {
-                    result = requestCaller.callSync(request);
-                }
+                boolean repeatedToolCall =
+                        executeToolCallRound(request, toolCalls, calledToolNames);
+                result = executeChatCall(requestCaller, request, tokenHandler);
                 toolCalls = result.getResponseModel().getMessage().getToolCalls();
-                calledToolNames.addAll(roundToolNames);
                 if (repeatedToolCall) {
                     toolCallTries++;
                 }
@@ -1209,6 +1165,70 @@ public class Ollama {
             throw new OllamaException("Thread was interrupted", e);
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
+        }
+    }
+
+    private OllamaChatResult executeChatCall(
+            OllamaChatEndpointCaller requestCaller,
+            OllamaChatRequest request,
+            OllamaChatTokenHandler tokenHandler)
+            throws OllamaException, IOException, InterruptedException {
+        if (tokenHandler != null) {
+            request.setStream(true);
+            return requestCaller.call(request, tokenHandler);
+        }
+        return requestCaller.callSync(request);
+    }
+
+    private boolean executeToolCallRound(
+            OllamaChatRequest request,
+            List<OllamaChatToolCalls> toolCalls,
+            Set<String> calledToolNames) {
+        boolean repeatedToolCall = false;
+        Set<String> roundToolNames = new HashSet<>();
+        for (OllamaChatToolCalls toolCall : toolCalls) {
+            String toolName = toolCall.getFunction().getName();
+            if (calledToolNames.contains(toolName)) {
+                repeatedToolCall = true;
+            }
+            roundToolNames.add(toolName);
+            invokeMatchingTool(request, toolCall, toolName);
+        }
+        calledToolNames.addAll(roundToolNames);
+        return repeatedToolCall;
+    }
+
+    private void invokeMatchingTool(
+            OllamaChatRequest request, OllamaChatToolCalls toolCall, String toolName) {
+        for (Tools.Tool t : request.getTools()) {
+            if (!t.getToolSpec().getName().equals(toolName)) {
+                continue;
+            }
+            ToolFunction toolFunction = t.getToolFunction();
+            if (toolFunction == null) {
+                throw new IllegalStateException("Tool function not found: " + toolName);
+            }
+            LOG.debug(
+                    "Invoking tool {} with arguments: {}",
+                    toolCall.getFunction().getName(),
+                    toolCall.getFunction().getArguments());
+            Map<String, Object> arguments = toolCall.getFunction().getArguments();
+            Object res = toolFunction.apply(arguments);
+            String argumentKeys =
+                    arguments.keySet().stream()
+                            .map(Object::toString)
+                            .collect(Collectors.joining(", "));
+            request.getMessages()
+                    .add(
+                            new OllamaChatMessage(
+                                    OllamaChatMessageRole.TOOL,
+                                    "[TOOL_RESULTS] "
+                                            + toolName
+                                            + "("
+                                            + argumentKeys
+                                            + "): "
+                                            + res
+                                            + " [/TOOL_RESULTS]"));
         }
     }
 
@@ -1247,98 +1267,28 @@ public class Ollama {
 
     /**
      * Registers tools based on the annotations found on the methods of the caller's class and its
-     * providers. This method scans the caller's class for the {@link OllamaToolService} annotation
+     * providers. This method scans the caller's class for the {@link io.github.ollama4j.tools.annotations.OllamaToolService} annotation
      * and recursively registers annotated tools from all the providers specified in the annotation.
      *
-     * @throws OllamaException if the caller's class is not annotated with {@link OllamaToolService}
+     * @throws OllamaException if the caller's class is not annotated with {@link io.github.ollama4j.tools.annotations.OllamaToolService}
      *     or if reflection-based instantiation or invocation fails
      */
     public void registerAnnotatedTools() throws OllamaException {
-        try {
-            Class<?> callerClass = null;
-            try {
-                callerClass =
-                        Class.forName(Thread.currentThread().getStackTrace()[2].getClassName());
-            } catch (ClassNotFoundException e) {
-                throw new OllamaException(e.getMessage(), e);
-            }
-
-            OllamaToolService ollamaToolServiceAnnotation =
-                    callerClass.getDeclaredAnnotation(OllamaToolService.class);
-            if (ollamaToolServiceAnnotation == null) {
-                throw new IllegalStateException(
-                        callerClass + " is not annotated as " + OllamaToolService.class);
-            }
-
-            Class<?>[] providers = ollamaToolServiceAnnotation.providers();
-            for (Class<?> provider : providers) {
-                registerAnnotatedTools(provider.getDeclaredConstructor().newInstance());
-            }
-        } catch (InstantiationException
-                | NoSuchMethodException
-                | IllegalAccessException
-                | InvocationTargetException e) {
-            throw new OllamaException(e.getMessage());
-        }
+        AnnotationToolRegistrar.registerAnnotatedTools(toolRegistry);
     }
 
     /**
      * Registers tools based on the annotations found on the methods of the provided object. This
-     * method scans the methods of the given object and registers tools using the {@link ToolSpec}
-     * annotation and associated {@link ToolProperty} annotations. It constructs tool specifications
-     * and stores them in a tool registry.
+     * method scans the methods of the given object and registers tools using the {@link
+     * io.github.ollama4j.tools.annotations.ToolSpec} annotation and associated {@link
+     * io.github.ollama4j.tools.annotations.ToolProperty} annotations. It constructs tool
+     * specifications and stores them in a tool registry.
      *
      * @param object the object whose methods are to be inspected for annotated tools
      * @throws RuntimeException if any reflection-based instantiation or invocation fails
      */
     public void registerAnnotatedTools(Object object) {
-        Class<?> objectClass = object.getClass();
-        Method[] methods = objectClass.getMethods();
-        for (Method m : methods) {
-            ToolSpec toolSpec = m.getDeclaredAnnotation(ToolSpec.class);
-            if (toolSpec == null) {
-                continue;
-            }
-            String operationName = !toolSpec.name().isBlank() ? toolSpec.name() : m.getName();
-            String operationDesc = !toolSpec.desc().isBlank() ? toolSpec.desc() : operationName;
-
-            final Map<String, Tools.Property> params = new HashMap<String, Tools.Property>() {};
-            LinkedHashMap<String, String> methodParams = new LinkedHashMap<>();
-            for (Parameter parameter : m.getParameters()) {
-                final ToolProperty toolPropertyAnn =
-                        parameter.getDeclaredAnnotation(ToolProperty.class);
-                String propType = parameter.getType().getTypeName();
-                if (toolPropertyAnn == null) {
-                    methodParams.put(parameter.getName(), null);
-                    continue;
-                }
-                String propName =
-                        !toolPropertyAnn.name().isBlank()
-                                ? toolPropertyAnn.name()
-                                : parameter.getName();
-                methodParams.put(propName, propType);
-                params.put(
-                        propName,
-                        Tools.Property.builder()
-                                .type(propType)
-                                .description(toolPropertyAnn.desc())
-                                .required(toolPropertyAnn.required())
-                                .build());
-            }
-            Tools.ToolSpec toolSpecification =
-                    Tools.ToolSpec.builder()
-                            .name(operationName)
-                            .description(operationDesc)
-                            .parameters(Tools.Parameters.of(params))
-                            .build();
-            ReflectionalToolFunction reflectionalToolFunction =
-                    new ReflectionalToolFunction(object, m, methodParams);
-            toolRegistry.addTool(
-                    Tools.Tool.builder()
-                            .toolFunction(reflectionalToolFunction)
-                            .toolSpec(toolSpecification)
-                            .build());
-        }
+        AnnotationToolRegistrar.registerAnnotatedTools(object, toolRegistry);
     }
 
     /**
@@ -1372,119 +1322,11 @@ public class Ollama {
     }
 
     public void loadMCPToolsFromJson(String mcpConfigJsonFilePath) throws IOException {
-        String jsonContent =
-                java.nio.file.Files.readString(java.nio.file.Paths.get(mcpConfigJsonFilePath));
-        MCPToolsConfig config =
-                McpJsonMapper.getDefault().readValue(jsonContent, MCPToolsConfig.class);
-
-        if (config.mcpServers != null && !config.mcpServers.isEmpty()) {
-            for (Map.Entry<String, MCPToolConfig> tool : config.mcpServers.entrySet()) {
-                ServerParameters.Builder serverParamsBuilder =
-                        ServerParameters.builder(tool.getValue().command);
-                if (tool.getValue().args != null && !tool.getValue().args.isEmpty()) {
-                    LOG.debug(
-                            "Runnable MCP Tool command: \n\n\t{} {}\n\n",
-                            tool.getValue().command,
-                            String.join(" ", tool.getValue().args));
-                    serverParamsBuilder.args(tool.getValue().args.toArray(new String[0]));
-                }
-                ServerParameters serverParameters = serverParamsBuilder.build();
-                StdioClientTransport transport =
-                        new StdioClientTransport(serverParameters, McpJsonMapper.getDefault());
-
-                int mcpToolRequestTimeoutSeconds = 30;
-                try {
-                    McpSyncClient client =
-                            McpClient.sync(transport)
-                                    .requestTimeout(
-                                            Duration.ofSeconds(mcpToolRequestTimeoutSeconds))
-                                    .build();
-                    client.initialize();
-
-                    ListToolsResult result = client.listTools();
-                    for (io.modelcontextprotocol.spec.McpSchema.Tool mcpTool : result.tools()) {
-                        Tools.Tool mcpToolAsOllama4jTool =
-                                createOllamaToolFromMCPTool(
-                                        tool.getKey(), mcpTool, serverParameters);
-                        toolRegistry.addTool(mcpToolAsOllama4jTool);
-                    }
-                    client.close();
-                } finally {
-                    transport.close();
-                }
-            }
-        }
-    }
-
-    /**
-     * Calls a specific MCP (Model Context Protocol) tool registered with the Ollama instance. This
-     * method locates the tool by its server name and tool name, then executes it with the provided
-     * arguments.
-     *
-     * @param mcpServerName The name of the MCP server where the tool is registered.
-     * @param toolName The name of the tool to be called.
-     * @param arguments A map of arguments to be passed to the tool.
-     * @return The result of the tool call, encapsulated in a {@link CallToolResult} object.
-     * @throws IllegalArgumentException If no MCP tool is found for the specified server name and tool
-     *     name.
-     */
-    private CallToolResult callMCPTool(
-            String mcpServerName, String toolName, Map<String, Object> arguments) {
-        for (Tools.Tool tool : getRegisteredTools()) {
-            if (tool.isMCPTool() && tool.getMcpServerName().equals(mcpServerName)) {
-                if (tool.getToolSpec().getName().equals(toolName)) {
-                    ServerParameters serverParameters = tool.getMcpServerParameters();
-                    StdioClientTransport stdioTransport =
-                            new StdioClientTransport(serverParameters, McpJsonMapper.getDefault());
-                    try {
-                        LOG.info(
-                                "Calling MCP Tool: '{}.{}' with arguments: {}",
-                                mcpServerName,
-                                toolName,
-                                arguments);
-                        try (McpSyncClient client =
-                                McpClient.sync(stdioTransport)
-                                        .requestTimeout(Duration.ofSeconds(requestTimeoutSeconds))
-                                        .build()) {
-                            client.initialize();
-                            CallToolRequest request = new CallToolRequest(toolName, arguments);
-                            return client.callTool(request);
-                        }
-                    } finally {
-                        stdioTransport.close();
-                    }
-                }
-            }
-        }
-        throw new IllegalArgumentException(
-                "No MCP tool found for server name: "
-                        + mcpServerName
-                        + " and tool name: "
-                        + toolName);
+        McpToolSupport.loadMCPToolsFromJson(
+                mcpConfigJsonFilePath, toolRegistry, requestTimeoutSeconds);
     }
 
     // technical private methods //
-
-    /**
-     * Utility method to encode a file into a Base64 encoded string.
-     *
-     * @param file the file to be encoded into Base64
-     * @return a Base64 encoded string representing the contents of the file
-     * @throws IOException if an I/O error occurs during reading the file
-     */
-    private static String encodeFileToBase64(File file) throws IOException {
-        return Base64.getEncoder().encodeToString(Files.readAllBytes(file.toPath()));
-    }
-
-    /**
-     * Utility method to encode a byte array into a Base64 encoded string.
-     *
-     * @param bytes the byte array to be encoded into Base64
-     * @return a Base64 encoded string representing the byte array
-     */
-    private static String encodeByteArrayToBase64(byte[] bytes) {
-        return Base64.getEncoder().encodeToString(bytes);
-    }
 
     /**
      * Generates a request for the Ollama API and returns the result. This method synchronously calls
@@ -1528,17 +1370,18 @@ public class Ollama {
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
         } finally {
-            MetricsRecorder.record(
-                    OllamaGenerateEndpointCaller.endpoint,
-                    ollamaRequestModel.getModel(),
-                    ollamaRequestModel.isRaw(),
-                    ollamaRequestModel.getThink(),
-                    ollamaRequestModel.isStream(),
-                    ollamaRequestModel.getOptions(),
-                    ollamaRequestModel.getFormat(),
-                    startTime,
-                    statusCode,
-                    out);
+            MetricsRecorder.recordMetrics(
+                    new MetricsRecorder.MetricsEvent(
+                            OllamaGenerateEndpointCaller.ENDPOINT,
+                            ollamaRequestModel.getModel(),
+                            ollamaRequestModel.isRaw(),
+                            ollamaRequestModel.getThink(),
+                            ollamaRequestModel.isStream(),
+                            ollamaRequestModel.getOptions(),
+                            ollamaRequestModel.getFormat(),
+                            startTime,
+                            statusCode,
+                            out));
         }
     }
 
@@ -1612,91 +1455,5 @@ public class Ollama {
 
         @JsonProperty("arguments")
         public Map<String, Object> arguments;
-    }
-
-    /**
-     * Creates an Ollama-compatible {@link Tools.Tool} object from an MCP tool definition. This
-     * involves parsing the MCP tool's input schema to define the tool's parameters and providing a
-     * function to call the MCP tool when executed.
-     *
-     * @param mcpServerName The name of the MCP server associated with this tool.
-     * @param mcpTool The MCP tool definition from which to create the Ollama tool.
-     * @param serverParameters The server parameters associated with the MCP server.
-     * @return A {@link Tools.Tool} object configured for Ollama, representing the MCP tool.
-     */
-    private Tools.Tool createOllamaToolFromMCPTool(
-            String mcpServerName,
-            io.modelcontextprotocol.spec.McpSchema.Tool mcpTool,
-            ServerParameters serverParameters) {
-        Map<String, Tools.Property> properties = new java.util.HashMap<>();
-        java.util.List<String> requiredList = new java.util.ArrayList<>();
-
-        if (mcpTool.inputSchema() != null && mcpTool.inputSchema().properties() != null) {
-            // Prepare set for fast required lookup (since original is List<String>)
-            java.util.Set<String> requiredSet = new java.util.HashSet<>();
-            if (mcpTool.inputSchema().required() != null) {
-                requiredSet.addAll(mcpTool.inputSchema().required());
-            }
-            for (Map.Entry<String, Object> entry : mcpTool.inputSchema().properties().entrySet()) {
-                String propName = entry.getKey();
-                Object propertyValue = entry.getValue();
-                Map<String, Object> propertyMap = null;
-
-                if (propertyValue instanceof Map) {
-                    propertyMap = (Map<String, Object>) propertyValue;
-                } else {
-                    // Defensive fallback, unexpected schema
-                    continue;
-                }
-
-                // Extract standard fields; fallback to empty/defaults
-                String type =
-                        propertyMap.get("type") != null ? propertyMap.get("type").toString() : null;
-
-                String description = null;
-                if (propertyMap.get("description") != null) {
-                    description = propertyMap.get("description").toString();
-                } else if (propertyMap.get("title") != null) {
-                    // Use 'title' as fallback for description if 'description' is missing
-                    description = propertyMap.get("title").toString();
-                }
-
-                // 'required' is determined from the parent 'required' list
-                boolean propRequired = requiredSet.contains(propName);
-
-                Tools.Property property =
-                        Tools.Property.builder()
-                                .type(type)
-                                .description(description)
-                                .required(propRequired)
-                                .build();
-
-                properties.put(propName, property);
-                if (propRequired) {
-                    requiredList.add(propName);
-                }
-            }
-        }
-
-        Tools.Parameters params = new Tools.Parameters();
-        params.setProperties(properties);
-        params.setRequired(requiredList);
-
-        return Tools.Tool.builder()
-                .toolSpec(
-                        Tools.ToolSpec.builder()
-                                .name(mcpTool.name())
-                                .description(mcpTool.description())
-                                .parameters(params)
-                                .build())
-                .toolFunction(arguments -> {
-                    CallToolResult result =
-                            this.callMCPTool(mcpServerName, mcpTool.name(), arguments);
-                    return result.toString();
-                })
-                .isMCPTool(true)
-                .mcpServerName(mcpServerName)
-                .mcpServerParameters(serverParameters)
-                .build();
     }
 }

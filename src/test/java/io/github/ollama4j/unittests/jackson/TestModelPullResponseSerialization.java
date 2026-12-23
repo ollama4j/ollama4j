@@ -26,7 +26,7 @@ class TestModelPullResponseSerialization extends AbstractSerializationTest<Model
      * Ollama sometimes returns HTTP 200 with error details in JSON.
      */
     @Test
-    public void testDeserializationWithErrorFromGitHubIssue138() {
+    void testDeserializationWithErrorFromGitHubIssue138() {
         // This is the exact error JSON from GitHub issue #138
         String errorJson =
                 "{\"error\":\"pull model manifest: 412: \\n"
@@ -55,7 +55,7 @@ class TestModelPullResponseSerialization extends AbstractSerializationTest<Model
      * Verifies that the response can handle minimal JSON with just status information.
      */
     @Test
-    public void testDeserializationWithStatusField() {
+    void testDeserializationWithStatusField() {
         String statusJson = "{\"status\":\"pulling manifest\"}";
 
         ModelPullResponse response = deserialize(statusJson, ModelPullResponse.class);
@@ -74,7 +74,7 @@ class TestModelPullResponseSerialization extends AbstractSerializationTest<Model
      * when downloading/pulling model data.
      */
     @Test
-    public void testDeserializationWithProgressFields() {
+    void testDeserializationWithProgressFields() {
         String progressJson =
                 "{\"status\":\"pulling"
                     + " digestname\",\"digest\":\"sha256:abc123\",\"total\":2142590208,\"completed\":241970}";
@@ -94,7 +94,7 @@ class TestModelPullResponseSerialization extends AbstractSerializationTest<Model
      * Verifies that successful completion responses are properly handled.
      */
     @Test
-    public void testDeserializationWithSuccessStatus() {
+    void testDeserializationWithSuccessStatus() {
         String successJson = "{\"status\":\"success\"}";
 
         ModelPullResponse response = deserialize(successJson, ModelPullResponse.class);
@@ -112,7 +112,7 @@ class TestModelPullResponseSerialization extends AbstractSerializationTest<Model
      * Verifies that complete JSON responses with all fields are handled correctly.
      */
     @Test
-    public void testDeserializationWithAllFields() {
+    void testDeserializationWithAllFields() {
         String completeJson =
                 "{\"status\":\"downloading\",\"digest\":\"sha256:def456\",\"total\":1000000,\"completed\":500000,\"error\":null}";
 
@@ -132,7 +132,7 @@ class TestModelPullResponseSerialization extends AbstractSerializationTest<Model
      * annotation without causing deserialization errors.
      */
     @Test
-    public void testDeserializationWithUnknownFields() {
+    void testDeserializationWithUnknownFields() {
         // Test that unknown fields are ignored due to @JsonIgnoreProperties(ignoreUnknown = true)
         String jsonWithUnknownFields =
                 "{\"status\":\"pulling\",\"unknown_field\":\"should_be_ignored\",\"error\":\"test"
@@ -154,7 +154,7 @@ class TestModelPullResponseSerialization extends AbstractSerializationTest<Model
      * Verifies that empty error strings are preserved as empty strings, not converted to null.
      */
     @Test
-    public void testEmptyErrorFieldIsNull() {
+    void testEmptyErrorFieldIsNull() {
         String emptyErrorJson = "{\"error\":\"\",\"status\":\"pulling manifest\"}";
 
         ModelPullResponse response = deserialize(emptyErrorJson, ModelPullResponse.class);
@@ -169,7 +169,7 @@ class TestModelPullResponseSerialization extends AbstractSerializationTest<Model
      * Verifies that whitespace characters in error fields are preserved during JSON parsing.
      */
     @Test
-    public void testWhitespaceOnlyErrorField() {
+    void testWhitespaceOnlyErrorField() {
         String whitespaceErrorJson = "{\"error\":\"   \\n\\t  \",\"status\":\"pulling manifest\"}";
 
         ModelPullResponse response = deserialize(whitespaceErrorJson, ModelPullResponse.class);
@@ -185,7 +185,7 @@ class TestModelPullResponseSerialization extends AbstractSerializationTest<Model
      * Verifies that objects can be properly serialized to JSON format.
      */
     @Test
-    public void testSerializationWithErrorField() {
+    void testSerializationWithErrorField() {
         ModelPullResponse response = new ModelPullResponse();
         response.setError("Test error message");
         response.setStatus("failed");
@@ -202,7 +202,7 @@ class TestModelPullResponseSerialization extends AbstractSerializationTest<Model
      * Verifies that objects maintain integrity through serialize -> deserialize cycle.
      */
     @Test
-    public void testRoundTripSerializationWithError() {
+    void testRoundTripSerializationWithError() {
         ModelPullResponse original = new ModelPullResponse();
         original.setError("Round trip test error");
         original.setStatus("error");
@@ -220,7 +220,7 @@ class TestModelPullResponseSerialization extends AbstractSerializationTest<Model
      * Verifies that progress tracking information is preserved through serialize -> deserialize cycle.
      */
     @Test
-    public void testRoundTripSerializationWithProgress() {
+    void testRoundTripSerializationWithProgress() {
         ModelPullResponse original = new ModelPullResponse();
         original.setStatus("downloading");
         original.setDigest("sha256:roundtrip");
@@ -243,7 +243,7 @@ class TestModelPullResponseSerialization extends AbstractSerializationTest<Model
      * This simulates the actual error detection logic.
      */
     @Test
-    public void testErrorHandlingLogic() {
+    void testErrorHandlingLogic() {
         // Error case - should trigger error handling
         String errorJson = "{\"error\":\"test error\"}";
         ModelPullResponse errorResponse = deserialize(errorJson, ModelPullResponse.class);

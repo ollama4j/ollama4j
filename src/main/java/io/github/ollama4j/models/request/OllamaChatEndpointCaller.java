@@ -35,7 +35,7 @@ import org.slf4j.LoggerFactory;
 public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
 
     private static final Logger LOG = LoggerFactory.getLogger(OllamaChatEndpointCaller.class);
-    public static final String endpoint = "/api/chat";
+    public static final String ENDPOINT = "/api/chat";
 
     private OllamaChatTokenHandler tokenHandler;
 
@@ -97,7 +97,7 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
             throws OllamaException, IOException, InterruptedException {
         long startTime = System.currentTimeMillis();
         HttpClient httpClient = HttpClient.newHttpClient();
-        URI uri = URI.create(getHost() + endpoint);
+        URI uri = URI.create(getHost() + ENDPOINT);
         HttpRequest.Builder requestBuilder =
                 getRequestBuilderDefault(uri).POST(body.getBodyPublisher());
         HttpRequest request = requestBuilder.build();
@@ -117,37 +117,37 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
                         new InputStreamReader(responseBodyStream, StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
-                if (handleErrorStatus(statusCode, line, responseBuffer)) {
-                    continue;
-                }
-                boolean finished =
-                        parseResponseAndAddToBuffer(line, responseBuffer, thinkingBuffer);
-                ollamaChatResponseModel =
-                        Utils.getObjectMapper().readValue(line, OllamaChatResponseModel.class);
-                if (body.stream
-                        && ollamaChatResponseModel.getMessage() != null
-                        && ollamaChatResponseModel.getMessage().getToolCalls() != null) {
-                    wantedToolsForStream.addAll(
-                            ollamaChatResponseModel.getMessage().getToolCalls());
-                }
-                if (finished && body.stream) {
-                    ollamaChatResponseModel.getMessage().setResponse(responseBuffer.toString());
-                    ollamaChatResponseModel.getMessage().setThinking(thinkingBuffer.toString());
-                    break;
+                if (!handleErrorStatus(statusCode, line, responseBuffer)) {
+                    boolean finished =
+                            parseResponseAndAddToBuffer(line, responseBuffer, thinkingBuffer);
+                    ollamaChatResponseModel =
+                            Utils.getObjectMapper().readValue(line, OllamaChatResponseModel.class);
+                    if (body.stream
+                            && ollamaChatResponseModel.getMessage() != null
+                            && ollamaChatResponseModel.getMessage().getToolCalls() != null) {
+                        wantedToolsForStream.addAll(
+                                ollamaChatResponseModel.getMessage().getToolCalls());
+                    }
+                    if (finished && body.stream) {
+                        ollamaChatResponseModel.getMessage().setResponse(responseBuffer.toString());
+                        ollamaChatResponseModel.getMessage().setThinking(thinkingBuffer.toString());
+                        break;
+                    }
                 }
             }
         }
-        MetricsRecorder.record(
-                endpoint,
-                body.getModel(),
-                false,
-                body.getThink(),
-                body.isStream(),
-                body.getOptions(),
-                body.getFormat(),
-                startTime,
-                statusCode,
-                responseBuffer);
+        MetricsRecorder.recordMetrics(
+                new MetricsRecorder.MetricsEvent(
+                        ENDPOINT,
+                        body.getModel(),
+                        false,
+                        body.getThink(),
+                        body.isStream(),
+                        body.getOptions(),
+                        body.getFormat(),
+                        startTime,
+                        statusCode,
+                        responseBuffer));
         if (statusCode != 200) {
             LOG.error("Status code: {}", statusCode);
             throw new OllamaException(responseBuffer.toString());

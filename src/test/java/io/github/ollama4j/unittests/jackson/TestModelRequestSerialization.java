@@ -13,25 +13,26 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.ollama4j.models.response.Model;
 import org.junit.jupiter.api.Test;
 
-public class TestModelRequestSerialization extends AbstractSerializationTest<Model> {
+class TestModelRequestSerialization extends AbstractSerializationTest<Model> {
 
     @Test
-    public void testDeserializationOfModelResponseWithOffsetTime() {
+    void testDeserializationOfModelResponseWithOffsetTime() {
         String serializedTestStringWithOffsetTime =
-                "{\n"
-                        + "  \"name\": \"codellama:13b\",\n"
-                        + "  \"modified_at\": \"2023-11-04T14:56:49.277302595-07:00\",\n"
-                        + "  \"size\": 7365960935,\n"
-                        + "  \"digest\":"
-                        + " \"9f438cb9cd581fc025612d27f7c1a6669ff83a8bb0ed86c94fcf4c5440555697\",\n"
-                        + "  \"details\": {\n"
-                        + "    \"format\": \"gguf\",\n"
-                        + "    \"family\": \"llama\",\n"
-                        + "    \"families\": null,\n"
-                        + "    \"parameter_size\": \"13B\",\n"
-                        + "    \"quantization_level\": \"Q4_0\"\n"
-                        + "  }\n"
-                        + "}";
+                """
+                {
+                  "name": "codellama:13b",
+                  "modified_at": "2023-11-04T14:56:49.277302595-07:00",
+                  "size": 7365960935,
+                  "digest": "9f438cb9cd581fc025612d27f7c1a6669ff83a8bb0ed86c94fcf4c5440555697",
+                  "details": {
+                    "format": "gguf",
+                    "family": "llama",
+                    "families": null,
+                    "parameter_size": "13B",
+                    "quantization_level": "Q4_0"
+                  }
+                }
+                """;
         Model model = deserialize(serializedTestStringWithOffsetTime, Model.class);
         assertNotNull(model);
         assertEquals("codellama:13b", model.getName());
@@ -49,22 +50,23 @@ public class TestModelRequestSerialization extends AbstractSerializationTest<Mod
     }
 
     @Test
-    public void testDeserializationOfModelResponseWithZuluTime() {
+    void testDeserializationOfModelResponseWithZuluTime() {
         String serializedTestStringWithZuluTimezone =
-                "{\n"
-                        + "  \"name\": \"codellama:13b\",\n"
-                        + "  \"modified_at\": \"2023-11-04T14:56:49.277302595Z\",\n"
-                        + "  \"size\": 7365960935,\n"
-                        + "  \"digest\":"
-                        + " \"9f438cb9cd581fc025612d27f7c1a6669ff83a8bb0ed86c94fcf4c5440555697\",\n"
-                        + "  \"details\": {\n"
-                        + "    \"format\": \"gguf\",\n"
-                        + "    \"family\": \"llama\",\n"
-                        + "    \"families\": null,\n"
-                        + "    \"parameter_size\": \"13B\",\n"
-                        + "    \"quantization_level\": \"Q4_0\"\n"
-                        + "  }\n"
-                        + "}";
+                """
+                {
+                  "name": "codellama:13b",
+                  "modified_at": "2023-11-04T14:56:49.277302595Z",
+                  "size": 7365960935,
+                  "digest": "9f438cb9cd581fc025612d27f7c1a6669ff83a8bb0ed86c94fcf4c5440555697",
+                  "details": {
+                    "format": "gguf",
+                    "family": "llama",
+                    "families": null,
+                    "parameter_size": "13B",
+                    "quantization_level": "Q4_0"
+                  }
+                }
+                """;
         Model model = deserialize(serializedTestStringWithZuluTimezone, Model.class);
         assertNotNull(model);
         assertEquals("codellama:13b", model.getName());

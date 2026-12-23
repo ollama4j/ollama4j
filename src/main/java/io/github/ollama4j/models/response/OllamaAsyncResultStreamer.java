@@ -91,62 +91,23 @@ public class OllamaAsyncResultStreamer extends Thread {
             int statusCode = response.statusCode();
             this.httpStatusCode = statusCode;
 
-            InputStream responseBodyStream = response.body();
-            BufferedReader reader = null;
-            try {
-                reader =
-                        new BufferedReader(
-                                new InputStreamReader(responseBodyStream, StandardCharsets.UTF_8));
+            StringBuilder thinkingBuffer = new StringBuilder();
+            StringBuilder responseBuffer = new StringBuilder();
+            try (InputStream responseBodyStream = response.body();
+                    BufferedReader reader =
+                            new BufferedReader(
+                                    new InputStreamReader(
+                                            responseBodyStream, StandardCharsets.UTF_8))) {
                 String line;
-                StringBuilder thinkingBuffer = new StringBuilder();
-                StringBuilder responseBuffer = new StringBuilder();
                 while ((line = reader.readLine()) != null) {
-                    if (statusCode == 404) {
-                        OllamaErrorResponse ollamaResponseModel =
-                                Utils.getObjectMapper().readValue(line, OllamaErrorResponse.class);
-                        responseStream.add(ollamaResponseModel.getError());
-                        responseBuffer.append(ollamaResponseModel.getError());
-                    } else {
-                        OllamaGenerateResponseModel ollamaResponseModel =
-                                Utils.getObjectMapper()
-                                        .readValue(line, OllamaGenerateResponseModel.class);
-                        String thinkingTokens = ollamaResponseModel.getThinking();
-                        String responseTokens = ollamaResponseModel.getResponse();
-                        if (thinkingTokens == null) {
-                            thinkingTokens = "";
-                        }
-                        if (responseTokens == null) {
-                            responseTokens = "";
-                        }
-                        thinkingResponseStream.add(thinkingTokens);
-                        responseStream.add(responseTokens);
-                        if (!ollamaResponseModel.isDone()) {
-                            responseBuffer.append(responseTokens);
-                            thinkingBuffer.append(thinkingTokens);
-                        }
-                    }
-                }
-                this.succeeded = true;
-                this.completeThinkingResponse = thinkingBuffer.toString();
-                this.completeResponse = responseBuffer.toString();
-                long endTime = System.currentTimeMillis();
-                responseTime = endTime - startTime;
-            } finally {
-                if (reader != null) {
-                    try {
-                        reader.close();
-                    } catch (IOException e) {
-                        /* do nothing */
-                    }
-                }
-                if (responseBodyStream != null) {
-                    try {
-                        responseBodyStream.close();
-                    } catch (IOException e) {
-                        /* do nothing */
-                    }
+                    processStreamLine(statusCode, line, thinkingBuffer, responseBuffer);
                 }
             }
+            this.succeeded = true;
+            this.completeThinkingResponse = thinkingBuffer.toString();
+            this.completeResponse = responseBuffer.toString();
+            long endTime = System.currentTimeMillis();
+            responseTime = endTime - startTime;
             if (statusCode != 200) {
                 throw new OllamaException(this.completeResponse);
             }
@@ -157,6 +118,30 @@ public class OllamaAsyncResultStreamer extends Thread {
         } catch (IOException | OllamaException e) {
             this.succeeded = false;
             this.completeResponse = "[FAILED] " + e.getMessage();
+        }
+    }
+
+    private void processStreamLine(
+            int statusCode, String line, StringBuilder thinkingBuffer, StringBuilder responseBuffer)
+            throws IOException {
+        if (statusCode == 404) {
+            OllamaErrorResponse ollamaResponseModel =
+                    Utils.getObjectMapper().readValue(line, OllamaErrorResponse.class);
+            responseStream.add(ollamaResponseModel.getError());
+            responseBuffer.append(ollamaResponseModel.getError());
+            return;
+        }
+        OllamaGenerateResponseModel ollamaResponseModel =
+                Utils.getObjectMapper().readValue(line, OllamaGenerateResponseModel.class);
+        String thinkingTokens =
+                ollamaResponseModel.getThinking() != null ? ollamaResponseModel.getThinking() : "";
+        String responseTokens =
+                ollamaResponseModel.getResponse() != null ? ollamaResponseModel.getResponse() : "";
+        thinkingResponseStream.add(thinkingTokens);
+        responseStream.add(responseTokens);
+        if (!ollamaResponseModel.isDone()) {
+            responseBuffer.append(responseTokens);
+            thinkingBuffer.append(thinkingTokens);
         }
     }
 }

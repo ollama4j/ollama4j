@@ -18,10 +18,10 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-public class TestOllamaToolsResult {
+class TestOllamaToolsResult {
 
     @Test
-    public void testGetToolResultsTransformsMapToList() {
+    void testGetToolResultsTransformsMapToList() {
         ToolFunctionCallSpec spec1 = new ToolFunctionCallSpec("fn1", Map.of("a", 1));
         ToolFunctionCallSpec spec2 = new ToolFunctionCallSpec("fn2", Map.of("b", 2));
 
@@ -43,7 +43,7 @@ public class TestOllamaToolsResult {
     }
 
     @Test
-    public void testGetToolResultsReturnsEmptyListWhenNull() {
+    void testGetToolResultsReturnsEmptyListWhenNull() {
         OllamaToolsResult tr = new OllamaToolsResult();
         tr.setToolResults(null);
         List<OllamaToolsResult.ToolResult> list = tr.getToolResults();

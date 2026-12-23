@@ -32,7 +32,7 @@ class TestAnnotations {
     }
 
     @Test
-    void testOllamaToolServiceProvidersPresent() throws Exception {
+    void testOllamaToolServiceProvidersPresent() {
         OllamaToolService ann = SampleToolService.class.getAnnotation(OllamaToolService.class);
         assertNotNull(ann);
         assertArrayEquals(new Class<?>[] {SampleProvider.class}, ann.providers());

@@ -21,19 +21,19 @@ class TestEmbedRequestSerialization extends AbstractSerializationTest<OllamaEmbe
     private OllamaEmbedRequestBuilder builder;
 
     @BeforeEach
-    public void init() {
+    void init() {
         builder = OllamaEmbedRequestBuilder.getInstance("DummyModel", "DummyPrompt");
     }
 
     @Test
-    public void testRequestOnlyMandatoryFields() {
+    void testRequestOnlyMandatoryFields() {
         OllamaEmbedRequest req = builder.build();
         String jsonRequest = serialize(req);
         assertEqualsAfterUnmarshalling(deserialize(jsonRequest, OllamaEmbedRequest.class), req);
     }
 
     @Test
-    public void testRequestWithOptions() {
+    void testRequestWithOptions() {
         OptionsBuilder b = new OptionsBuilder();
         OllamaEmbedRequest req = builder.withOptions(b.setMirostat(1).build()).build();
 

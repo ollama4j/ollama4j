@@ -20,48 +20,51 @@ class TestMetricsRecorder {
     @Test
     void testRecord() {
         assertDoesNotThrow(() ->
-                MetricsRecorder.record(
-                        "endpoint",
-                        "model",
-                        true,
-                        ThinkMode.ENABLED,
-                        true,
-                        Collections.emptyMap(),
-                        "json",
-                        System.currentTimeMillis(),
-                        200,
-                        "response"));
+                MetricsRecorder.recordMetrics(
+                        new MetricsRecorder.MetricsEvent(
+                                "endpoint",
+                                "model",
+                                true,
+                                ThinkMode.ENABLED,
+                                true,
+                                Collections.emptyMap(),
+                                "json",
+                                System.currentTimeMillis(),
+                                200,
+                                "response")));
     }
 
     @Test
     void testRecordWithException() {
         assertDoesNotThrow(() ->
-                MetricsRecorder.record(
-                        "endpoint",
-                        "model",
-                        false,
-                        ThinkMode.DISABLED,
-                        false,
-                        null,
-                        null,
-                        System.currentTimeMillis(),
-                        500,
-                        new RuntimeException("error")));
+                MetricsRecorder.recordMetrics(
+                        new MetricsRecorder.MetricsEvent(
+                                "endpoint",
+                                "model",
+                                false,
+                                ThinkMode.DISABLED,
+                                false,
+                                null,
+                                null,
+                                System.currentTimeMillis(),
+                                500,
+                                new RuntimeException("error"))));
     }
 
     @Test
     void testRecordWithMapFormat() {
         assertDoesNotThrow(() ->
-                MetricsRecorder.record(
-                        "endpoint",
-                        "model",
-                        false,
-                        ThinkMode.DISABLED,
-                        false,
-                        null,
-                        Collections.singletonMap("key", "value"),
-                        System.currentTimeMillis(),
-                        200,
-                        "response"));
+                MetricsRecorder.recordMetrics(
+                        new MetricsRecorder.MetricsEvent(
+                                "endpoint",
+                                "model",
+                                false,
+                                ThinkMode.DISABLED,
+                                false,
+                                null,
+                                Collections.singletonMap("key", "value"),
+                                System.currentTimeMillis(),
+                                200,
+                                "response")));
     }
 }

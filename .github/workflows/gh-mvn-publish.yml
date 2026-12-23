@@ -23,26 +23,26 @@ jobs:
           settings-path: ${{ github.workspace }}
 
       - name: maven-settings-xml-action
-        uses: whelk-io/maven-settings-xml-action@v22
+        uses: whelk-io/maven-settings-xml-action@9dc09b23833fa9aa7f27b63db287951856f3433d # v22
         with:
           servers: '[{ "id": "${repo.id}", "username": "${repo.user}", "password": "${repo.pass}" }]'
 
       - name: Find and Replace
-        uses: jacobtomlinson/gha-find-replace@v3
+        uses: jacobtomlinson/gha-find-replace@2ff30f644d2e0078fc028beb9193f5ff0dcad39e # v3
         with:
           find: "ollama4j-revision"
           replace: ${{ github.ref_name }}
           regex: false
 
       - name: Find and Replace
-        uses: jacobtomlinson/gha-find-replace@v3
+        uses: jacobtomlinson/gha-find-replace@2ff30f644d2e0078fc028beb9193f5ff0dcad39e # v3
         with:
           find: "mvn-repo-id"
           replace: github
           regex: false
 
       - name: Import GPG key
-        uses: crazy-max/ghaction-import-gpg@v7
+        uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7
         with:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.GPG_PASSPHRASE }}
@@ -53,6 +53,9 @@ jobs:
         run: mvn --file pom.xml -U clean package -Punit-tests
 
       - name: Publish to GitHub Packages Apache Maven
-        run: mvn deploy -Punit-tests -s $GITHUB_WORKSPACE/settings.xml -Dgpg.passphrase=${{ secrets.GPG_PASSPHRASE }} -Drepo.id=github -Drepo.user=${{ secrets.GH_MVN_USER }} -Drepo.pass=${{ secrets.GH_MVN_PASS }} -DaltDeploymentRepository=github::default::https://maven.pkg.github.com/ollama4j/ollama4j
+        run: mvn deploy -Punit-tests -s $GITHUB_WORKSPACE/settings.xml -Dgpg.passphrase="$GPG_PASSPHRASE" -Drepo.id=github -Drepo.user="$GH_MVN_USER" -Drepo.pass="$GH_MVN_PASS" -DaltDeploymentRepository=github::default::https://maven.pkg.github.com/ollama4j/ollama4j
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GH_MVN_USER: ${{ secrets.GH_MVN_USER }}
+          GH_MVN_PASS: ${{ secrets.GH_MVN_PASS }}

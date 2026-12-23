@@ -86,7 +86,7 @@ public class OllamaChatRequest extends OllamaCommonRequest implements OllamaRequ
 
     public OllamaChatRequest withMessage(
             OllamaChatMessageRole role, String content, List<OllamaChatToolCalls> toolCalls) {
-        if (this.messages == null || this.messages == Collections.EMPTY_LIST) {
+        if (this.messages == null || this.messages == Collections.<OllamaChatMessage>emptyList()) {
             this.messages = new ArrayList<>();
         }
         this.messages.add(new OllamaChatMessage(role, content, null, toolCalls, null));
@@ -98,7 +98,7 @@ public class OllamaChatRequest extends OllamaCommonRequest implements OllamaRequ
             String content,
             List<OllamaChatToolCalls> toolCalls,
             List<File> images) {
-        if (this.messages == null || this.messages == Collections.EMPTY_LIST) {
+        if (this.messages == null || this.messages == Collections.<OllamaChatMessage>emptyList()) {
             this.messages = new ArrayList<>();
         }
 
@@ -175,7 +175,7 @@ public class OllamaChatRequest extends OllamaCommonRequest implements OllamaRequ
 
     public void reset() {
         // Only clear the messages, keep model and think as is
-        if (this.messages == null || this.messages == Collections.EMPTY_LIST) {
+        if (this.messages == null || this.messages == Collections.<OllamaChatMessage>emptyList()) {
             this.messages = new ArrayList<>();
         } else {
             this.messages.clear();

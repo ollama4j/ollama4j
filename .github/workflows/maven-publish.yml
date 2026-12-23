@@ -35,12 +35,12 @@ jobs:
           settings-path: ${{ github.workspace }} # location for the settings.xml file
 
       - name: maven-settings-xml-action
-        uses: whelk-io/maven-settings-xml-action@v22
+        uses: whelk-io/maven-settings-xml-action@9dc09b23833fa9aa7f27b63db287951856f3433d # v22
         with:
           servers: '[{ "id": "${repo.id}", "username": "${repo.user}", "password": "${repo.pass}" }]'
 
       - name: Import GPG key
-        uses: crazy-max/ghaction-import-gpg@v7
+        uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7
         with:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.GPG_PASSPHRASE }}
@@ -48,21 +48,25 @@ jobs:
         run: gpg -K
 
       - name: Find and Replace
-        uses: jacobtomlinson/gha-find-replace@v3
+        uses: jacobtomlinson/gha-find-replace@2ff30f644d2e0078fc028beb9193f5ff0dcad39e # v3
         with:
           find: "ollama4j-revision"
           replace: ${{ github.ref_name }}
           regex: false
 
       - name: Find and Replace
-        uses: jacobtomlinson/gha-find-replace@v3
+        uses: jacobtomlinson/gha-find-replace@2ff30f644d2e0078fc028beb9193f5ff0dcad39e # v3
         with:
           find: "mvn-repo-id"
           replace: central
           regex: false
 
       - name: Publish to Maven Central
-        run: mvn deploy -Dgpg.passphrase=${{ secrets.GPG_PASSPHRASE }} -Drepo.id=central -Drepo.user=${{ secrets.MVN_USER }} -Drepo.pass=${{ secrets.MVN_PASS }}
+        env:
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          MVN_USER: ${{ secrets.MVN_USER }}
+          MVN_PASS: ${{ secrets.MVN_PASS }}
+        run: mvn deploy -Dgpg.passphrase="$GPG_PASSPHRASE" -Drepo.id=central -Drepo.user="$MVN_USER" -Drepo.pass="$MVN_PASS"
 
       - name: Upload Release Asset - JAR
         uses: actions/upload-release-asset@v1

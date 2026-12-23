@@ -37,7 +37,7 @@ class TestOllamaChatEndpointCaller {
     private String startServer(int statusCode, String body) throws IOException {
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.createContext(
-                OllamaChatEndpointCaller.endpoint,
+                OllamaChatEndpointCaller.ENDPOINT,
                 exchange -> {
                     byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
                     exchange.getResponseHeaders().set("Content-Type", "application/json");

@@ -33,7 +33,7 @@ import org.slf4j.LoggerFactory;
 public class OllamaGenerateEndpointCaller extends OllamaEndpointCaller {
 
     private static final Logger LOG = LoggerFactory.getLogger(OllamaGenerateEndpointCaller.class);
-    public static final String endpoint = "/api/generate";
+    public static final String ENDPOINT = "/api/generate";
 
     private OllamaGenerateStreamObserver responseStreamObserver;
 
@@ -88,7 +88,7 @@ public class OllamaGenerateEndpointCaller extends OllamaEndpointCaller {
             throws OllamaException, IOException, InterruptedException {
         long startTime = System.currentTimeMillis();
         HttpClient httpClient = HttpClient.newHttpClient();
-        URI uri = URI.create(getHost() + endpoint);
+        URI uri = URI.create(getHost() + ENDPOINT);
         HttpRequest.Builder requestBuilder =
                 getRequestBuilderDefault(uri).POST(body.getBodyPublisher());
         HttpRequest request = requestBuilder.build();

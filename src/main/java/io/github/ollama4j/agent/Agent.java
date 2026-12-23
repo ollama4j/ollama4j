@@ -8,6 +8,7 @@
 */
 package io.github.ollama4j.agent;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import io.github.ollama4j.Ollama;
@@ -16,11 +17,17 @@ import io.github.ollama4j.impl.ConsoleOutputGenerateTokenHandler;
 import io.github.ollama4j.models.chat.*;
 import io.github.ollama4j.tools.ToolFunction;
 import io.github.ollama4j.tools.Tools;
+import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 import lombok.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The {@code Agent} class represents an AI assistant capable of interacting with the Ollama API
@@ -38,6 +45,8 @@ import lombok.*;
  * </ul>
  */
 public class Agent {
+    private static final Logger LOG = LoggerFactory.getLogger(Agent.class);
+
     /** The agent's display name */
     private final String name;
 
@@ -90,51 +99,14 @@ public class Agent {
      * @throws RuntimeException if the YAML cannot be read or agent cannot be constructed.
      */
     public static Agent load(String yamlPathOrResource) {
-        try {
+        try (InputStream input = openYamlStream(yamlPathOrResource)) {
             ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-
-            InputStream input =
-                    Agent.class.getClassLoader().getResourceAsStream(yamlPathOrResource);
-            if (input == null) {
-                java.nio.file.Path filePath = java.nio.file.Paths.get(yamlPathOrResource);
-                if (java.nio.file.Files.exists(filePath)) {
-                    input = java.nio.file.Files.newInputStream(filePath);
-                } else {
-                    throw new RuntimeException(
-                            yamlPathOrResource + " not found in classpath or file system");
-                }
-            }
             AgentSpec agentSpec = mapper.readValue(input, AgentSpec.class);
             List<AgentToolSpec> tools = agentSpec.getTools();
             for (AgentToolSpec tool : tools) {
-                String fqcn = tool.getToolFunctionFQCN();
-                if (fqcn != null && !fqcn.isEmpty()) {
-                    try {
-                        Class<?> clazz = Class.forName(fqcn);
-                        Object instance = clazz.getDeclaredConstructor().newInstance();
-                        if (instance instanceof ToolFunction) {
-                            tool.setToolFunctionInstance((ToolFunction) instance);
-                        } else {
-                            throw new RuntimeException(
-                                    "Class does not implement ToolFunction: " + fqcn);
-                        }
-                    } catch (Exception e) {
-                        throw new RuntimeException(
-                                "Failed to instantiate tool function: " + fqcn, e);
-                    }
-                }
+                resolveToolFunction(tool);
             }
-            List<Tools.Tool> agentTools = new ArrayList<>();
-            for (AgentToolSpec a : tools) {
-                Tools.Tool t = new Tools.Tool();
-                t.setToolFunction(a.getToolFunctionInstance());
-                Tools.ToolSpec ts = new Tools.ToolSpec();
-                ts.setName(a.getName());
-                ts.setDescription(a.getDescription());
-                ts.setParameters(a.getParameters());
-                t.setToolSpec(ts);
-                agentTools.add(t);
-            }
+            List<Tools.Tool> agentTools = buildAgentTools(tools);
             Ollama ollama = new Ollama(agentSpec.getHost());
             ollama.setRequestTimeoutSeconds(agentSpec.getRequestTimeoutSeconds());
             ollama.pullModel(agentSpec.getModel());
@@ -145,8 +117,57 @@ public class Agent {
                     agentSpec.getCustomPrompt(),
                     agentTools);
         } catch (Exception e) {
-            throw new RuntimeException("Failed to load agent from YAML", e);
+            throw new IllegalStateException("Failed to load agent from YAML", e);
         }
+    }
+
+    private static InputStream openYamlStream(String yamlPathOrResource) throws IOException {
+        InputStream input = Agent.class.getClassLoader().getResourceAsStream(yamlPathOrResource);
+        if (input != null) {
+            return input;
+        }
+        Path filePath = Paths.get(yamlPathOrResource);
+        if (Files.exists(filePath)) {
+            return Files.newInputStream(filePath);
+        }
+        throw new IllegalArgumentException(
+                yamlPathOrResource + " not found in classpath or file system");
+    }
+
+    private static void resolveToolFunction(AgentToolSpec tool) {
+        String fqcn = tool.getToolFunctionFQCN();
+        if (fqcn == null || fqcn.isEmpty()) {
+            return;
+        }
+        try {
+            Class<?> clazz = Class.forName(fqcn);
+            Object instance = clazz.getDeclaredConstructor().newInstance();
+            if (instance instanceof ToolFunction toolFunction) {
+                tool.setToolFunctionInstance(toolFunction);
+            } else {
+                throw new IllegalArgumentException(
+                        "Class does not implement ToolFunction: " + fqcn);
+            }
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to instantiate tool function: " + fqcn, e);
+        }
+    }
+
+    private static List<Tools.Tool> buildAgentTools(List<AgentToolSpec> tools) {
+        List<Tools.Tool> agentTools = new ArrayList<>();
+        for (AgentToolSpec a : tools) {
+            Tools.Tool t = new Tools.Tool();
+            t.setToolFunction(a.getToolFunctionInstance());
+            Tools.ToolSpec ts = new Tools.ToolSpec();
+            ts.setName(a.getName());
+            ts.setDescription(a.getDescription());
+            ts.setParameters(a.getParameters());
+            t.setToolSpec(ts);
+            agentTools.add(t);
+        }
+        return agentTools;
     }
 
     /**
@@ -166,13 +187,7 @@ public class Agent {
                 tools.isEmpty()
                         ? ""
                         : tools.stream()
-                                .map(t ->
-                                        String.format(
-                                                "- %s: %s",
-                                                t.getToolSpec().getName(),
-                                                t.getToolSpec().getDescription() != null
-                                                        ? t.getToolSpec().getDescription()
-                                                        : "No description"))
+                                .map(Agent::formatToolDescription)
                                 .reduce((a, b) -> a + "\n" + b)
                                 .map(desc -> "\nYou have access to the following tools:\n" + desc)
                                 .orElse("");
@@ -207,6 +222,13 @@ public class Agent {
         return response.getChatHistory();
     }
 
+    private static String formatToolDescription(Tools.Tool tool) {
+        String description = tool.getToolSpec().getDescription();
+        return String.format(
+                "- %s: %s",
+                tool.getToolSpec().getName(), description != null ? description : "No description");
+    }
+
     /**
      * Launches an endless interactive console session with the agent, echoing user input and the
      * agent's response using the provided chat model and tools.
@@ -218,7 +240,7 @@ public class Agent {
     public void runInteractive() throws OllamaException {
         Scanner sc = new Scanner(System.in);
         while (true) {
-            System.out.print("\n[You]: ");
+            LOG.info("\n[You]: ");
             String input = sc.nextLine();
             if ("exit".equalsIgnoreCase(input)) break;
             this.interact(
@@ -282,8 +304,9 @@ public class Agent {
         private boolean required;
 
         /**
-         * Enum values (if any) that this parameter may take; _enum used because 'enum' is reserved
+         * Enum values (if any) that this parameter may take; mapped from 'enum' in YAML/JSON
          */
-        private List<String> _enum; // `enum` is a reserved keyword, so use _enum or similar
+        @JsonProperty("enum")
+        private List<String> enumValues;
     }
 }

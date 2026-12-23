@@ -49,9 +49,9 @@ import org.testcontainers.utility.MountableFile;
     "resource",
     "ResultOfMethodCallIgnored"
 })
-public class WithAuth {
+public class WithAuthIT {
 
-    private static final Logger LOG = LoggerFactory.getLogger(WithAuth.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WithAuthIT.class);
     private static final int NGINX_PORT = 80;
     private static final int OLLAMA_INTERNAL_PORT = 11434;
     private static final String OLLAMA_VERSION = "0.6.1";
@@ -81,10 +81,11 @@ public class WithAuth {
                 "http://" + ollama.getHost() + ":" + ollama.getMappedPort(OLLAMA_INTERNAL_PORT);
         String nginxUrl = "http://" + nginx.getHost() + ":" + nginx.getMappedPort(NGINX_PORT);
         LOG.info(
-                "The Ollama service is now accessible via the Nginx proxy with bearer-auth"
-                        + " authentication mode.\n"
-                        + "→ Ollama URL: {}\n"
-                        + "→ Proxy URL: {}",
+                """
+                The Ollama service is now accessible via the Nginx proxy with bearer-auth authentication mode.
+                → Ollama URL: {}
+                → Proxy URL: {}\
+                """,
                 ollamaUrl,
                 nginxUrl);
         LOG.info("Ollama initialized with bearer auth token: {}", BEARER_AUTH_TOKEN);
@@ -97,27 +98,29 @@ public class WithAuth {
 
     private static String generateNginxConfig(int ollamaPort) {
         return String.format(
-                "events {}\n"
-                    + "\n"
-                    + "http {\n"
-                    + "    server {\n"
-                    + "        listen 80;\n"
-                    + "\n"
-                    + "        location / {\n"
-                    + "            set $auth_header $http_authorization;\n"
-                    + "\n"
-                    + "            if ($auth_header != \"Bearer secret-token\") {\n"
-                    + "                return 401;\n"
-                    + "            }\n"
-                    + "\n"
-                    + "            proxy_pass http://host.docker.internal:%s/;\n"
-                    + "            proxy_set_header Host $host;\n"
-                    + "            proxy_set_header X-Real-IP $remote_addr;\n"
-                    + "            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n"
-                    + "            proxy_set_header X-Forwarded-Proto $scheme;\n"
-                    + "        }\n"
-                    + "    }\n"
-                    + "}\n",
+                """
+                events {}
+
+                http {
+                    server {
+                        listen 80;
+
+                        location / {
+                            set $auth_header $http_authorization;
+
+                            if ($auth_header != "Bearer secret-token") {
+                                return 401;
+                            }
+
+                            proxy_pass http://host.docker.internal:%s/;
+                            proxy_set_header Host $host;
+                            proxy_set_header X-Real-IP $remote_addr;
+                            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                            proxy_set_header X-Forwarded-Proto $scheme;
+                        }
+                    }
+                }
+                """,
                 ollamaPort);
     }
 
@@ -151,13 +154,14 @@ public class WithAuth {
     @Order(1)
     void testOllamaBehindProxy() {
         api.setBearerAuth(BEARER_AUTH_TOKEN);
-        try {
-            assertTrue(
-                    api.ping(),
-                    "Expected Ollama to successfully ping through NGINX with valid auth token.");
-        } catch (Exception e) {
-            fail("Exception occurred while pinging Ollama through NGINX: " + e.getMessage(), e);
-        }
+        boolean pingResult =
+                assertDoesNotThrow(
+                        () -> api.ping(),
+                        "Expected Ollama to successfully ping through NGINX with valid auth"
+                                + " token.");
+        assertTrue(
+                pingResult,
+                "Expected Ollama to successfully ping through NGINX with valid auth token.");
     }
 
     @Test
