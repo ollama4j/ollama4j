@@ -43,11 +43,11 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: '20.x'
-      - run: cd docs && npm ci
+      - run: cd docs && npm ci --ignore-scripts
       - run: cd docs && npm run build
 
       - name: Find and Replace
-        uses: jacobtomlinson/gha-find-replace@v3
+        uses: jacobtomlinson/gha-find-replace@2ff30f644d2e0078fc028beb9193f5ff0dcad39e # v3
         with:
           find: "ollama4j-revision"
           replace: ${{ github.ref_name }}
@@ -57,7 +57,7 @@ jobs:
         run: mvn --file pom.xml -U clean package -Dgpg.skip=true -DskipTests && cp -r ./target/apidocs/. ./docs/build/apidocs
 
       - name: Doxygen Action
-        uses: mattnotmitt/doxygen-action@v1.12.0
+        uses: mattnotmitt/doxygen-action@b84fe17600245bb5db3d6c247cc274ea98c15a3b # v1.12
         with:
           doxyfile-path: "./Doxyfile"
           working-directory: "."

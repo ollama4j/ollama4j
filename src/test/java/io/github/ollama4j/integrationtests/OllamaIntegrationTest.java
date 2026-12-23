@@ -143,8 +143,8 @@ class OllamaIntegrationTest {
     @Test
     @Order(1)
     void shouldThrowConnectExceptionForWrongEndpoint() {
-        Ollama ollama = new Ollama("http://wrong-host:11434");
-        assertThrows(OllamaException.class, ollama::listModels);
+        Ollama client = new Ollama("http://wrong-host:11434");
+        assertThrows(OllamaException.class, client::listModels);
     }
 
     /**
@@ -494,7 +494,7 @@ class OllamaIntegrationTest {
                 chatResult.getResponseModel().getMessage().getRole().getRoleName(),
                 "Role of the response message should be ASSISTANT");
         List<OllamaChatToolCalls> toolCalls = chatResult.getChatHistory().get(1).getToolCalls();
-        assert (!toolCalls.isEmpty());
+        assertFalse(toolCalls.isEmpty());
         OllamaToolCallsFunction function = toolCalls.get(0).getFunction();
         assertEquals(
                 "get-employee-details",
@@ -627,10 +627,10 @@ class OllamaIntegrationTest {
                 OllamaChatMessageRole.ASSISTANT.getRoleName(),
                 chatResult.getResponseModel().getMessage().getRole().getRoleName());
         List<OllamaChatToolCalls> toolCalls = chatResult.getChatHistory().get(1).getToolCalls();
-        assert (!toolCalls.isEmpty());
+        assertFalse(toolCalls.isEmpty());
         OllamaToolCallsFunction function = toolCalls.get(0).getFunction();
         assertEquals("computeImportantConstant", function.getName());
-        assert (!function.getArguments().isEmpty());
+        assertFalse(function.getArguments().isEmpty());
         Object noOfDigits = function.getArguments().get("noOfDigits");
         assertNotNull(noOfDigits);
         assertEquals("5", noOfDigits.toString());
@@ -773,30 +773,24 @@ class OllamaIntegrationTest {
      */
     @Test
     @Order(18)
-    void shouldGenerateWithImageFiles() throws OllamaException {
+    void shouldGenerateWithImageFiles() throws OllamaException, IOException {
         api.pullModel(VISION_MODEL);
-        try {
-            OllamaGenerateRequest request =
-                    OllamaGenerateRequest.builder()
-                            .withModel(VISION_MODEL)
-                            .withPrompt("What is in this image?")
-                            .withRaw(false)
-                            .withThink(ThinkMode.DISABLED)
-                            .withOptions(new OptionsBuilder().build())
-                            .withImages(List.of(getImageFileFromClasspath("roses.jpg")))
-                            .withFormat(null)
-                            .withKeepAlive("0m")
-                            .build();
-            OllamaGenerateStreamObserver handler = null;
-            OllamaResult result = api.generate(request, handler);
-            assertNotNull(result);
-            assertNotNull(result.getResponse());
-            assertFalse(result.getResponse().isEmpty());
-        } catch (OllamaException e) {
-            fail(e);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        OllamaGenerateRequest request =
+                OllamaGenerateRequest.builder()
+                        .withModel(VISION_MODEL)
+                        .withPrompt("What is in this image?")
+                        .withRaw(false)
+                        .withThink(ThinkMode.DISABLED)
+                        .withOptions(new OptionsBuilder().build())
+                        .withImages(List.of(getImageFileFromClasspath("roses.jpg")))
+                        .withFormat(null)
+                        .withKeepAlive("0m")
+                        .build();
+        OllamaGenerateStreamObserver handler = null;
+        OllamaResult result = assertDoesNotThrow(() -> api.generate(request, handler));
+        assertNotNull(result);
+        assertNotNull(result.getResponse());
+        assertFalse(result.getResponse().isEmpty());
     }
 
     /**

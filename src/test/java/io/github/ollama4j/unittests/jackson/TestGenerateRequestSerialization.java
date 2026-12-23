@@ -21,12 +21,12 @@ class TestGenerateRequestSerialization extends AbstractSerializationTest<OllamaG
     private OllamaGenerateRequest builder;
 
     @BeforeEach
-    public void init() {
+    void init() {
         builder = OllamaGenerateRequest.builder().withModel("Dummy Model");
     }
 
     @Test
-    public void testRequestOnlyMandatoryFields() {
+    void testRequestOnlyMandatoryFields() {
         OllamaGenerateRequest req =
                 builder.withPrompt("Some prompt").withModel("Dummy Model").build();
 
@@ -35,7 +35,7 @@ class TestGenerateRequestSerialization extends AbstractSerializationTest<OllamaG
     }
 
     @Test
-    public void testRequestWithOptions() {
+    void testRequestWithOptions() {
         OptionsBuilder b = new OptionsBuilder();
         OllamaGenerateRequest req =
                 builder.withPrompt("Some prompt")
@@ -51,7 +51,7 @@ class TestGenerateRequestSerialization extends AbstractSerializationTest<OllamaG
     }
 
     @Test
-    public void testWithJsonFormat() {
+    void testWithJsonFormat() {
         OllamaGenerateRequest req =
                 builder.withPrompt("Some prompt")
                         .withGetJsonResponse()
@@ -68,7 +68,7 @@ class TestGenerateRequestSerialization extends AbstractSerializationTest<OllamaG
     }
 
     @Test
-    public void testWithSuffix() {
+    void testWithSuffix() {
         OllamaGenerateRequest req =
                 builder.withPrompt("Some prompt").withSuffix("Some suffix").build();
 

@@ -19,6 +19,7 @@ public class ThinkModeSerializer extends JsonSerializer<ThinkMode> {
             throws IOException {
         if (value == null) {
             gen.writeBoolean(false);
+            return;
         }
         if (value == ThinkMode.DISABLED || value == ThinkMode.ENABLED) {
             gen.writeBoolean((Boolean) value.getValue());

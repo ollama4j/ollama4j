@@ -48,11 +48,10 @@ class TestOllamaChatToolCalls {
     private static Tools.Tool tool(String name, List<String> invocations) {
         return Tools.Tool.builder()
                 .toolSpec(Tools.ToolSpec.builder().name(name).description(name).build())
-                .toolFunction(
-                        args -> {
-                            invocations.add(name + args);
-                            return "ok";
-                        })
+                .toolFunction(args -> {
+                    invocations.add(name + args);
+                    return "ok";
+                })
                 .build();
     }
 
@@ -65,18 +64,16 @@ class TestOllamaChatToolCalls {
             mockedHttpClient.when(HttpClient::newHttpClient).thenReturn(mockClient);
             Iterator<String> replies = responses.iterator();
             when(mockClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                    .thenAnswer(
-                            invocation -> {
-                                requestCount[0]++;
-                                HttpResponse<InputStream> response = mock(HttpResponse.class);
-                                when(response.statusCode()).thenReturn(200);
-                                when(response.body())
-                                        .thenReturn(
-                                                new ByteArrayInputStream(
-                                                        replies.next()
-                                                                .getBytes(StandardCharsets.UTF_8)));
-                                return response;
-                            });
+                    .thenAnswer(invocation -> {
+                        requestCount[0]++;
+                        HttpResponse<InputStream> response = mock(HttpResponse.class);
+                        when(response.statusCode()).thenReturn(200);
+                        when(response.body())
+                                .thenReturn(
+                                        new ByteArrayInputStream(
+                                                replies.next().getBytes(StandardCharsets.UTF_8)));
+                        return response;
+                    });
 
             Ollama ollama = new Ollama();
             ollama.setMaxChatToolCallRetries(maxRetries);

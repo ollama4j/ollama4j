@@ -9,7 +9,7 @@
 package io.github.ollama4j.unittests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 import io.github.ollama4j.Ollama;
@@ -30,12 +30,11 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 class TestMockedAPIs {
     @Test
     void testPullModel() {
-        Ollama ollama = Mockito.mock(Ollama.class);
+        Ollama ollama = mock(Ollama.class);
         String model = "llama2";
         try {
             doNothing().when(ollama).pullModel(model);
@@ -48,7 +47,7 @@ class TestMockedAPIs {
 
     @Test
     void testListModels() {
-        Ollama ollama = Mockito.mock(Ollama.class);
+        Ollama ollama = mock(Ollama.class);
         try {
             when(ollama.listModels()).thenReturn(new ArrayList<>());
             ollama.listModels();
@@ -60,7 +59,7 @@ class TestMockedAPIs {
 
     @Test
     void testCreateModel() {
-        Ollama ollama = Mockito.mock(Ollama.class);
+        Ollama ollama = mock(Ollama.class);
         CustomModelRequest customModelRequest =
                 CustomModelRequest.builder()
                         .model("mario")
@@ -78,7 +77,7 @@ class TestMockedAPIs {
 
     @Test
     void testDeleteModel() {
-        Ollama ollama = Mockito.mock(Ollama.class);
+        Ollama ollama = mock(Ollama.class);
         String model = "llama2";
         try {
             doNothing().when(ollama).deleteModel(model, true);
@@ -91,7 +90,7 @@ class TestMockedAPIs {
 
     @Test
     void testGetModelDetails() {
-        Ollama ollama = Mockito.mock(Ollama.class);
+        Ollama ollama = mock(Ollama.class);
         String model = "llama2";
         try {
             when(ollama.getModelDetails(model)).thenReturn(new ModelDetail());
@@ -104,7 +103,7 @@ class TestMockedAPIs {
 
     @Test
     void testGenerateEmbeddings() {
-        Ollama ollama = Mockito.mock(Ollama.class);
+        Ollama ollama = mock(Ollama.class);
         String model = "llama2";
         String prompt = "some prompt text";
         try {
@@ -121,7 +120,7 @@ class TestMockedAPIs {
 
     @Test
     void testEmbed() {
-        Ollama ollama = Mockito.mock(Ollama.class);
+        Ollama ollama = mock(Ollama.class);
         String model = "llama2";
         List<String> inputs = List.of("some prompt text");
         try {
@@ -136,7 +135,7 @@ class TestMockedAPIs {
 
     @Test
     void testEmbedWithEmbedRequestModel() {
-        Ollama ollama = Mockito.mock(Ollama.class);
+        Ollama ollama = mock(Ollama.class);
         String model = "llama2";
         List<String> inputs = List.of("some prompt text");
         try {
@@ -151,7 +150,7 @@ class TestMockedAPIs {
 
     @Test
     void testAsk() {
-        Ollama ollama = Mockito.mock(Ollama.class);
+        Ollama ollama = mock(Ollama.class);
         String model = "llama2";
         String prompt = "some prompt text";
         OllamaGenerateStreamObserver observer = new OllamaGenerateStreamObserver(null, null);
@@ -174,7 +173,7 @@ class TestMockedAPIs {
 
     @Test
     void testAskWithImageFiles() {
-        Ollama ollama = Mockito.mock(Ollama.class);
+        Ollama ollama = mock(Ollama.class);
         String model = "llama2";
         String prompt = "some prompt text";
         try {
@@ -200,7 +199,7 @@ class TestMockedAPIs {
 
     @Test
     void testAskWithImageURLs() {
-        Ollama ollama = Mockito.mock(Ollama.class);
+        Ollama ollama = mock(Ollama.class);
         String model = "llama2";
         String prompt = "some prompt text";
         try {
@@ -228,7 +227,7 @@ class TestMockedAPIs {
 
     @Test
     void testAskAsync() throws OllamaException {
-        Ollama ollama = Mockito.mock(Ollama.class);
+        Ollama ollama = mock(Ollama.class);
         String model = "llama2";
         String prompt = "some prompt text";
         when(ollama.generateAsync(model, prompt, false, ThinkMode.DISABLED))
@@ -250,7 +249,7 @@ class TestMockedAPIs {
 
     @Test
     void testListRoles() {
-        Ollama ollama = Mockito.mock(Ollama.class);
+        Ollama ollama = mock(Ollama.class);
         OllamaChatMessageRole role1 = OllamaChatMessageRole.newCustomRole("role1");
         OllamaChatMessageRole role2 = OllamaChatMessageRole.newCustomRole("role2");
         List<OllamaChatMessageRole> expectedRoles = List.of(role1, role2);
@@ -269,12 +268,9 @@ class TestMockedAPIs {
         } catch (RoleNotFoundException exception) {
             throw new RuntimeException("Failed to run test: testGetRoleNotFound");
         }
-        try {
-            ollama.getRole(roleName);
-            fail("Expected RoleNotFoundException not thrown");
-        } catch (RoleNotFoundException exception) {
-            assertEquals("Role not found", exception.getMessage());
-        }
+        RoleNotFoundException thrown =
+                assertThrows(RoleNotFoundException.class, () -> ollama.getRole(roleName));
+        assertEquals("Role not found", thrown.getMessage());
         try {
             verify(ollama, times(1)).getRole(roleName);
         } catch (RoleNotFoundException exception) {

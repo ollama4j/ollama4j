@@ -141,11 +141,12 @@ public class OllamaGenerateRequest extends OllamaCommonRequest implements Ollama
     }
 
     public OllamaGenerateRequest withImages(List<File> imageFiles) throws IOException {
-        List<String> images = new ArrayList<>();
+        List<String> encodedImages = new ArrayList<>();
         for (File imageFile : imageFiles) {
-            images.add(Base64.getEncoder().encodeToString(Files.readAllBytes(imageFile.toPath())));
+            encodedImages.add(
+                    Base64.getEncoder().encodeToString(Files.readAllBytes(imageFile.toPath())));
         }
-        this.setImages(images);
+        this.setImages(encodedImages);
         return this;
     }
 

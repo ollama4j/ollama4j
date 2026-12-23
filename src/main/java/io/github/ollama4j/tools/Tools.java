@@ -94,7 +94,7 @@ public class Tools {
                                                 .map(
                                                         com.fasterxml.jackson.databind.node.TextNode
                                                                 ::new)
-                                                .collect(java.util.stream.Collectors.toList()));
+                                                .toList());
                     }
                     if (prop.getItems() != null) {
                         propNode.set("items", mapper.valueToTree(prop.getItems()));

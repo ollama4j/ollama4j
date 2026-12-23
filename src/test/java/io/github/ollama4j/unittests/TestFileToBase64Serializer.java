@@ -18,7 +18,7 @@ import io.github.ollama4j.utils.Utils;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-public class TestFileToBase64Serializer {
+class TestFileToBase64Serializer {
 
     static class Holder {
         @JsonSerialize(using = FileToBase64Serializer.class)
@@ -26,7 +26,7 @@ public class TestFileToBase64Serializer {
     }
 
     @Test
-    public void testSerializeByteArraysToBase64Array() throws JsonProcessingException {
+    void testSerializeByteArraysToBase64Array() throws JsonProcessingException {
         ObjectMapper mapper = Utils.getObjectMapper();
 
         Holder holder = new Holder();

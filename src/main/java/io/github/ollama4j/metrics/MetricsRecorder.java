@@ -16,45 +16,13 @@ import java.util.Map;
 
 public class MetricsRecorder {
 
-    // Corrected: Removed duplicate "format" label and ensured label count matches usage
-    private static final Counter requests =
-            Counter.build()
-                    .name("ollama_api_requests_total")
-                    .help("Total requests to Ollama API")
-                    .labelNames(
-                            "endpoint",
-                            "model",
-                            "raw",
-                            "streaming",
-                            "thinking",
-                            "http_status",
-                            "options",
-                            "format")
-                    .register();
+    private static final String LABEL_ENDPOINT = "endpoint";
+    private static final String LABEL_MODEL = "model";
+    private static final String LABEL_OPTIONS = "options";
 
-    private static final Histogram requestLatency =
-            Histogram.build()
-                    .name("ollama_api_request_duration_seconds")
-                    .help("Request latency in seconds")
-                    .labelNames(
-                            "endpoint",
-                            "model",
-                            "raw",
-                            "streaming",
-                            "thinking",
-                            "http_status",
-                            "options",
-                            "format")
-                    .register();
+    private MetricsRecorder() {}
 
-    private static final Histogram responseSize =
-            Histogram.build()
-                    .name("ollama_api_response_size_bytes")
-                    .help("Response size in bytes")
-                    .labelNames("endpoint", "model", "options")
-                    .register();
-
-    public static void record(
+    public record MetricsEvent(
             String endpoint,
             String model,
             boolean raw,
@@ -64,53 +32,99 @@ public class MetricsRecorder {
             Object format,
             long startTime,
             int responseHttpStatus,
-            Object response) {
+            Object response) {}
+
+    // Corrected: Removed duplicate "format" label and ensured label count matches usage
+    private static final Counter requests =
+            Counter.build()
+                    .name("ollama_api_requests_total")
+                    .help("Total requests to Ollama API")
+                    .labelNames(
+                            LABEL_ENDPOINT,
+                            LABEL_MODEL,
+                            "raw",
+                            "streaming",
+                            "thinking",
+                            "http_status",
+                            LABEL_OPTIONS,
+                            "format")
+                    .register();
+
+    private static final Histogram requestLatency =
+            Histogram.build()
+                    .name("ollama_api_request_duration_seconds")
+                    .help("Request latency in seconds")
+                    .labelNames(
+                            LABEL_ENDPOINT,
+                            LABEL_MODEL,
+                            "raw",
+                            "streaming",
+                            "thinking",
+                            "http_status",
+                            LABEL_OPTIONS,
+                            "format")
+                    .register();
+
+    private static final Histogram responseSize =
+            Histogram.build()
+                    .name("ollama_api_response_size_bytes")
+                    .help("Response size in bytes")
+                    .labelNames(LABEL_ENDPOINT, LABEL_MODEL, LABEL_OPTIONS)
+                    .register();
+
+    public static void recordMetrics(MetricsEvent event) {
         long endTime = System.currentTimeMillis();
 
-        String httpStatus = String.valueOf(responseHttpStatus);
+        String httpStatus = String.valueOf(event.responseHttpStatus());
 
         String formatString = "";
-        if (format instanceof String) {
-            formatString = (String) format;
-        } else if (format instanceof Map) {
-            formatString = mapToString((Map<String, Object>) format);
-        } else if (format != null) {
-            formatString = format.toString();
+        if (event.format() instanceof String formatStr) {
+            formatString = formatStr;
+        } else if (event.format() instanceof Map) {
+            formatString = mapToString((Map<String, Object>) event.format());
+        } else if (event.format() != null) {
+            formatString = event.format().toString();
         }
 
         // Ensure the number of labels matches the labelNames above (8 labels)
         requests.labels(
-                        endpoint,
-                        safe(model),
-                        String.valueOf(raw),
-                        String.valueOf(streaming),
-                        String.valueOf(thinkMode),
+                        event.endpoint(),
+                        safe(event.model()),
+                        String.valueOf(event.raw()),
+                        String.valueOf(event.streaming()),
+                        String.valueOf(event.thinkMode()),
                         httpStatus,
-                        safe(mapToString(options)),
+                        safe(mapToString(event.options())),
                         safe(formatString))
                 .inc();
-        double durationSeconds = (endTime - startTime) / 1000.0;
+        double durationSeconds = (endTime - event.startTime()) / 1000.0;
 
         // Ensure the number of labels matches the labelNames above (8 labels)
         requestLatency
                 .labels(
-                        endpoint,
-                        safe(model),
-                        String.valueOf(raw),
-                        String.valueOf(streaming),
-                        String.valueOf(thinkMode),
+                        event.endpoint(),
+                        safe(event.model()),
+                        String.valueOf(event.raw()),
+                        String.valueOf(event.streaming()),
+                        String.valueOf(event.thinkMode()),
                         httpStatus,
-                        safe(mapToString(options)),
+                        safe(mapToString(event.options())),
                         safe(formatString))
                 .observe(durationSeconds);
 
         // Record response size (only if response is a string or json-like object)
+        Object response = event.response();
         if (response != null) {
-            if (response instanceof Exception) {
-                response = Throwables.getStackTraceAsString((Throwable) response);
+            if (response instanceof Exception throwable) {
+                response = Throwables.getStackTraceAsString(throwable);
             }
             int size = response.toString().length();
-            responseSize.labels(endpoint, safe(model), safe(mapToString(options))).observe(size);
+            responseSize
+                    .labels(
+                            event.endpoint(),
+                            safe(event.model()),
+                            safe(mapToString(event.options())))
+                    .observe(size);
         }
     }
 

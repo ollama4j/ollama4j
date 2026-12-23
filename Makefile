@@ -36,7 +36,7 @@ integration-tests-all: apply-formatting
 
 integration-tests-basic: apply-formatting
 	@echo "\033[0;34mRunning integration tests (local - basic)...\033[0m"
-	@export USE_EXTERNAL_OLLAMA_HOST=false && mvn clean verify -Pintegration-tests -Dit.test=WithAuth
+	@export USE_EXTERNAL_OLLAMA_HOST=false && mvn clean verify -Pintegration-tests -Dit.test=WithAuthIT
 
 integration-tests-remote: apply-formatting
 	@echo "\033[0;34mRunning integration tests (remote - all)...\033[0m"

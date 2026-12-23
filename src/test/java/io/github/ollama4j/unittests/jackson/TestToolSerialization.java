@@ -20,7 +20,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-public class TestToolSerialization extends AbstractSerializationTest<Tools.Tool> {
+class TestToolSerialization extends AbstractSerializationTest<Tools.Tool> {
 
     private static Tools.Tool tool(Map<String, Tools.Property> properties) {
         return Tools.Tool.builder()
@@ -38,7 +38,7 @@ public class TestToolSerialization extends AbstractSerializationTest<Tools.Tool>
     }
 
     @Test
-    public void testItemsAreSerialized() throws Exception {
+    void testItemsAreSerialized() throws Exception {
         Tools.Tool tool =
                 tool(
                         Map.of(
@@ -70,7 +70,7 @@ public class TestToolSerialization extends AbstractSerializationTest<Tools.Tool>
     }
 
     @Test
-    public void testItemsAreLeftOutWhenNotSet() throws Exception {
+    void testItemsAreLeftOutWhenNotSet() throws Exception {
         Tools.Tool tool =
                 tool(
                         Map.of(
@@ -86,7 +86,7 @@ public class TestToolSerialization extends AbstractSerializationTest<Tools.Tool>
     }
 
     @Test
-    public void testParametersToStringIncludesItems() throws Exception {
+    void testParametersToStringIncludesItems() throws Exception {
         Tools.Parameters parameters =
                 Tools.Parameters.of(
                         Map.of(
@@ -109,7 +109,7 @@ public class TestToolSerialization extends AbstractSerializationTest<Tools.Tool>
     }
 
     @Test
-    public void testItemsAreReadFromJsonFile(@TempDir Path dir) throws Exception {
+    void testItemsAreReadFromJsonFile(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("tools.json");
         Files.writeString(
                 file,

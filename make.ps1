@@ -51,7 +51,7 @@ switch ($Target) {
     "integration-tests-basic" {
         Apply-Formatting
         $env:USE_EXTERNAL_OLLAMA_HOST = "false"
-        & $Mvn clean verify -Pintegration-tests "-Dit.test=WithAuth"
+        & $Mvn clean verify -Pintegration-tests "-Dit.test=WithAuthIT"
     }
     "integration-tests-remote" {
         Apply-Formatting

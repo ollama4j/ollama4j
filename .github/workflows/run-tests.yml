@@ -34,7 +34,10 @@ jobs:
 
       - name: Set up Ollama
         run: |
-          curl -fsSL https://ollama.com/install.sh | sh
+          curl --proto "=https" --tlsv1.2 -fsSL https://ollama.com/install.sh -o install.sh
+          echo "632ffadf4d035b3f1d6dccae9b5a2637261ee654dc21ac2c0551c8aa080b91e8  install.sh" | sha256sum -c -
+          sh install.sh
+          rm -f install.sh
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5

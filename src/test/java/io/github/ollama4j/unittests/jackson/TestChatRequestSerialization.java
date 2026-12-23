@@ -10,6 +10,7 @@ package io.github.ollama4j.unittests.jackson;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.ollama4j.models.chat.OllamaChatMessageRole;
 import io.github.ollama4j.models.chat.OllamaChatRequest;
@@ -21,17 +22,17 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class TestChatRequestSerialization extends AbstractSerializationTest<OllamaChatRequest> {
+class TestChatRequestSerialization extends AbstractSerializationTest<OllamaChatRequest> {
 
     private OllamaChatRequest builder;
 
     @BeforeEach
-    public void init() {
+    void init() {
         builder = OllamaChatRequest.builder().withModel("DummyModel");
     }
 
     @Test
-    public void testRequestOnlyMandatoryFields() {
+    void testRequestOnlyMandatoryFields() {
         OllamaChatRequest req =
                 builder.withMessage(OllamaChatMessageRole.USER, "Some prompt").build();
         String jsonRequest = serialize(req);
@@ -39,7 +40,7 @@ public class TestChatRequestSerialization extends AbstractSerializationTest<Olla
     }
 
     @Test
-    public void testRequestMultipleMessages() {
+    void testRequestMultipleMessages() {
         OllamaChatRequest req =
                 builder.withMessage(OllamaChatMessageRole.SYSTEM, "System prompt")
                         .withMessage(OllamaChatMessageRole.USER, "Some prompt")
@@ -49,7 +50,7 @@ public class TestChatRequestSerialization extends AbstractSerializationTest<Olla
     }
 
     @Test
-    public void testRequestWithMessageAndImage() {
+    void testRequestWithMessageAndImage() {
         OllamaChatRequest req =
                 builder.withMessage(
                                 OllamaChatMessageRole.USER,
@@ -62,7 +63,7 @@ public class TestChatRequestSerialization extends AbstractSerializationTest<Olla
     }
 
     @Test
-    public void testRequestWithOptions() {
+    void testRequestWithOptions() {
         OptionsBuilder b = new OptionsBuilder();
         OllamaChatRequest req =
                 builder.withMessage(OllamaChatMessageRole.USER, "Some prompt")
@@ -98,7 +99,7 @@ public class TestChatRequestSerialization extends AbstractSerializationTest<Olla
     }
 
     @Test
-    public void testRequestWithInvalidCustomOption() {
+    void testRequestWithInvalidCustomOption() {
         OptionsBuilder b = new OptionsBuilder();
         assertThrowsExactly(
                 IllegalArgumentException.class,
@@ -110,7 +111,7 @@ public class TestChatRequestSerialization extends AbstractSerializationTest<Olla
     }
 
     @Test
-    public void testWithJsonFormat() {
+    void testWithJsonFormat() {
         OllamaChatRequest req =
                 builder.withMessage(OllamaChatMessageRole.USER, "Some prompt")
                         .withGetJsonResponse()
@@ -126,21 +127,21 @@ public class TestChatRequestSerialization extends AbstractSerializationTest<Olla
     }
 
     @Test
-    public void testWithTemplate() {
+    void testWithTemplate() {
         OllamaChatRequest req = builder.withTemplate("System Template").build();
         String jsonRequest = serialize(req);
         assertEqualsAfterUnmarshalling(deserialize(jsonRequest, OllamaChatRequest.class), req);
     }
 
     @Test
-    public void testWithStreaming() {
+    void testWithStreaming() {
         OllamaChatRequest req = builder.withStreaming().build();
         String jsonRequest = serialize(req);
-        assertEquals(deserialize(jsonRequest, OllamaChatRequest.class).isStream(), true);
+        assertTrue(deserialize(jsonRequest, OllamaChatRequest.class).isStream());
     }
 
     @Test
-    public void testWithKeepAlive() {
+    void testWithKeepAlive() {
         String expectedKeepAlive = "5m";
         OllamaChatRequest req = builder.withKeepAlive(expectedKeepAlive).build();
         String jsonRequest = serialize(req);

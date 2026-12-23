@@ -20,7 +20,9 @@ import lombok.Data;
 public class Model {
 
     private String name;
-    private String model;
+
+    @JsonProperty("model")
+    private String modelIdentifier;
 
     @JsonProperty("modified_at")
     private OffsetDateTime modifiedAt;
