@@ -18,6 +18,8 @@ import io.github.ollama4j.Ollama;
 import io.github.ollama4j.models.chat.OllamaChatMessageRole;
 import io.github.ollama4j.models.chat.OllamaChatRequest;
 import io.github.ollama4j.models.chat.OllamaChatResult;
+import io.github.ollama4j.models.generate.OllamaGenerateRequest;
+import io.github.ollama4j.models.response.OllamaResult;
 import io.github.ollama4j.tools.Tools;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -45,6 +47,11 @@ class TestOllamaChatToolCalls {
     private static final String FINAL_RESPONSE =
             "{\"model\":\"m\",\"done\":true,\"message\":{\"role\":\"assistant\",\"content\":\"done\"}}";
 
+    /** Final reply as the server sends it for {@code /api/chat}, including the timings. */
+    private static final String FINAL_RESPONSE_WITH_TIMINGS =
+            "{\"model\":\"m\",\"done\":true,\"total_duration\":10,"
+                    + "\"message\":{\"role\":\"assistant\",\"content\":\"done\"}}";
+
     private static Tools.Tool tool(String name, List<String> invocations) {
         return Tools.Tool.builder()
                 .toolSpec(Tools.ToolSpec.builder().name(name).description(name).build())
@@ -55,10 +62,32 @@ class TestOllamaChatToolCalls {
                 .build();
     }
 
+    /** Code that talks to the fake server through an {@link Ollama} client. */
+    private interface OllamaCall<T> {
+        T run(Ollama ollama) throws Exception;
+    }
+
     /** Runs a chat against a fake server that replies with {@code responses} in order. */
     private static OllamaChatResult chat(
             List<String> responses, int maxRetries, List<Tools.Tool> tools, int[] requestCount)
             throws Exception {
+        return withFakeServer(
+                responses,
+                requestCount,
+                ollama -> {
+                    ollama.setMaxChatToolCallRetries(maxRetries);
+                    tools.forEach(ollama::registerTool);
+                    OllamaChatRequest request =
+                            OllamaChatRequest.builder()
+                                    .withModel("m")
+                                    .withMessage(OllamaChatMessageRole.USER, "go");
+                    return ollama.chat(request, null);
+                });
+    }
+
+    /** Runs {@code call} against a fake server that replies with {@code responses} in order. */
+    private static <T> T withFakeServer(
+            List<String> responses, int[] requestCount, OllamaCall<T> call) throws Exception {
         try (MockedStatic<HttpClient> mockedHttpClient = mockStatic(HttpClient.class)) {
             HttpClient mockClient = mock(HttpClient.class);
             mockedHttpClient.when(HttpClient::newHttpClient).thenReturn(mockClient);
@@ -75,14 +104,7 @@ class TestOllamaChatToolCalls {
                         return response;
                     });
 
-            Ollama ollama = new Ollama();
-            ollama.setMaxChatToolCallRetries(maxRetries);
-            tools.forEach(ollama::registerTool);
-            OllamaChatRequest request =
-                    OllamaChatRequest.builder()
-                            .withModel("m")
-                            .withMessage(OllamaChatMessageRole.USER, "go");
-            return ollama.chat(request, null);
+            return call.run(new Ollama());
         }
     }
 
@@ -159,5 +181,74 @@ class TestOllamaChatToolCalls {
         // again after the limit is reached.
         assertEquals(4, invocations.size());
         assertEquals(5, requests[0]);
+    }
+
+    @Test
+    void registeredToolRunsOnceWhenGeneratingWithTools() throws Exception {
+        List<String> invocations = new ArrayList<>();
+        int[] requests = {0};
+        OllamaResult result =
+                withFakeServer(
+                        List.of(toolCallResponse("a", "{}"), FINAL_RESPONSE_WITH_TIMINGS),
+                        requests,
+                        ollama -> {
+                            ollama.registerTool(tool("a", invocations));
+                            OllamaGenerateRequest request =
+                                    OllamaGenerateRequest.builder()
+                                            .withModel("m")
+                                            .withPrompt("go")
+                                            .withUseTools(true);
+                            return ollama.generate(request, null);
+                        });
+
+        assertEquals(List.of("a{}"), invocations);
+        assertEquals(2, requests[0]);
+        assertEquals("done", result.getResponse());
+    }
+
+    @Test
+    void reusedChatRequestDoesNotRunRegisteredToolsMoreThanOnce() throws Exception {
+        List<String> invocations = new ArrayList<>();
+        int[] requests = {0};
+        withFakeServer(
+                List.of(FINAL_RESPONSE, toolCallResponse("a", "{}"), FINAL_RESPONSE),
+                requests,
+                ollama -> {
+                    ollama.registerTool(tool("a", invocations));
+                    OllamaChatRequest request =
+                            OllamaChatRequest.builder()
+                                    .withModel("m")
+                                    .withMessage(OllamaChatMessageRole.USER, "hi");
+                    ollama.chat(request, null);
+                    request.withMessage(OllamaChatMessageRole.USER, "go");
+                    OllamaChatResult second = ollama.chat(request, null);
+                    assertEquals(1, request.getTools().size());
+                    return second;
+                });
+
+        assertEquals(List.of("a{}"), invocations);
+        assertEquals(3, requests[0]);
+    }
+
+    @Test
+    void chatAcceptsAnUnmodifiableToolList() throws Exception {
+        List<String> invocations = new ArrayList<>();
+        int[] requests = {0};
+        OllamaChatResult result =
+                withFakeServer(
+                        List.of(toolCallResponse("a", "{}"), FINAL_RESPONSE),
+                        requests,
+                        ollama -> {
+                            ollama.registerTool(tool("b", invocations));
+                            OllamaChatRequest request =
+                                    OllamaChatRequest.builder()
+                                            .withModel("m")
+                                            .withMessage(OllamaChatMessageRole.USER, "go")
+                                            .withTools(List.of(tool("a", invocations)));
+                            return ollama.chat(request, null);
+                        });
+
+        assertEquals(List.of("a{}"), invocations);
+        assertEquals("done", result.getResponseModel().getMessage().getResponse());
     }
 }
