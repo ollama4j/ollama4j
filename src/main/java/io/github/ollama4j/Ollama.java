@@ -1136,8 +1136,7 @@ public class Ollama {
 
             // only add tools if tools flag is set
             if (request.isUseTools()) {
-                // add all registered tools to request
-                request.getTools().addAll(toolRegistry.getRegisteredTools());
+                request.setTools(mergeRegisteredTools(request.getTools()));
             }
 
             OllamaChatResult result = executeChatCall(requestCaller, request, tokenHandler);
@@ -1166,6 +1165,28 @@ public class Ollama {
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
         }
+    }
+
+    /**
+     * Returns a new list with the request's tools followed by the registered tools it does not
+     * already have (matched by name). A second copy of a tool would make it run twice for one tool
+     * call, and the request's own list is left alone because it may be unmodifiable.
+     */
+    private List<Tools.Tool> mergeRegisteredTools(List<Tools.Tool> requestTools) {
+        List<Tools.Tool> tools = new ArrayList<>();
+        Set<String> toolNames = new HashSet<>();
+        if (requestTools != null) {
+            for (Tools.Tool tool : requestTools) {
+                tools.add(tool);
+                toolNames.add(tool.getToolSpec().getName());
+            }
+        }
+        for (Tools.Tool tool : toolRegistry.getRegisteredTools()) {
+            if (toolNames.add(tool.getToolSpec().getName())) {
+                tools.add(tool);
+            }
+        }
+        return tools;
     }
 
     private OllamaChatResult executeChatCall(
