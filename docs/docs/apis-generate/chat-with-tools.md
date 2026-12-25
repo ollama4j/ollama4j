@@ -41,6 +41,23 @@ Notes:
 - When useTools is false, ollama4j auto‑executes tools and loops internally until tools are resolved or max retries is reached.
 - When useTools is true, ollama4j will not execute tools; you are responsible for invoking tools and passing results back as TOOL messages, then re‑calling chat() to continue.
 
+### Matching results to tool calls
+
+When the assistant calls the same function twice in one turn, the function name alone cannot distinguish the calls.
+For each automatic reply, Ollama4j sets `tool_name` and copies the assistant's call ID into `tool_call_id`.
+If the assistant supplies no ID, Ollama4j omits `tool_call_id`.
+
+For client-managed calls, use the original `OllamaChatToolCalls` object (`call`) and the result text (`resultText`)
+to build each reply:
+
+```java
+OllamaChatMessage reply = new OllamaChatMessage(OllamaChatMessageRole.TOOL, resultText);
+reply.setToolName(call.getFunction().getName());
+reply.setToolCallId(call.getId());
+```
+
+Append the replies after the assistant message in the chat history before calling `chat()` again.
+
 ### Tool call retry behaviour
 
 When auto-execution is enabled, ollama4j tracks repeated tool calls to protect against infinite loops. The `maxChatToolCallRetries` limit applies only to **repeated** calls — a call is counted as a retry only when the model invokes the same tool with identical arguments as a previous round. Calling different tools, or the same tool with different arguments, is never counted against the retry limit, so a chain of distinct tool calls can proceed without hitting the ceiling.

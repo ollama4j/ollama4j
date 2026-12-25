@@ -9,12 +9,14 @@
 package io.github.ollama4j.unittests.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import io.github.ollama4j.Ollama;
+import io.github.ollama4j.models.chat.OllamaChatMessage;
 import io.github.ollama4j.models.chat.OllamaChatMessageRole;
 import io.github.ollama4j.models.chat.OllamaChatRequest;
 import io.github.ollama4j.models.chat.OllamaChatResult;
@@ -28,6 +30,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
@@ -121,6 +124,38 @@ class TestOllamaChatToolCalls {
         // The first call is not a retry, the next three are; then the loop stops.
         assertEquals(4, invocations.size());
         assertEquals(5, requests[0]);
+    }
+
+    @Test
+    void toolResultsIdentifyEachCallToTheSameFunction() throws Exception {
+        String calls =
+                """
+                {"model":"m","done":true,"message":{"role":"assistant","content":"","tool_calls":[
+                  {"id":"call_b","function":{"name":"lookup","arguments":{"x":1}}},
+                  {"id":"call_a","function":{"name":"lookup","arguments":{"x":2}}},
+                  {"function":{"name":"lookup","arguments":{"x":3}}}
+                ]}}
+                """
+                        .replace("\n", "");
+        OllamaChatResult result =
+                chat(
+                        List.of(calls, FINAL_RESPONSE),
+                        1,
+                        List.of(tool("lookup", new ArrayList<>())),
+                        new int[1]);
+
+        List<JSONObject> replies =
+                result.getChatHistory().stream()
+                        .filter(message -> message.getRole() == OllamaChatMessageRole.TOOL)
+                        .map(OllamaChatMessage::toString)
+                        .map(JSONObject::new)
+                        .toList();
+        assertEquals(3, replies.size());
+        assertEquals("lookup", replies.get(0).getString("tool_name"));
+        assertEquals("call_b", replies.get(0).getString("tool_call_id"));
+        assertEquals("call_a", replies.get(1).getString("tool_call_id"));
+        assertEquals("lookup", replies.get(2).getString("tool_name"));
+        assertFalse(replies.get(2).has("tool_call_id"));
     }
 
     @Test

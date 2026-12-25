@@ -1218,17 +1218,19 @@ public class Ollama {
                     arguments.keySet().stream()
                             .map(Object::toString)
                             .collect(Collectors.joining(", "));
-            request.getMessages()
-                    .add(
-                            new OllamaChatMessage(
-                                    OllamaChatMessageRole.TOOL,
-                                    "[TOOL_RESULTS] "
-                                            + toolName
-                                            + "("
-                                            + argumentKeys
-                                            + "): "
-                                            + res
-                                            + " [/TOOL_RESULTS]"));
+            OllamaChatMessage result =
+                    new OllamaChatMessage(
+                            OllamaChatMessageRole.TOOL,
+                            "[TOOL_RESULTS] "
+                                    + toolName
+                                    + "("
+                                    + argumentKeys
+                                    + "): "
+                                    + res
+                                    + " [/TOOL_RESULTS]");
+            result.setToolName(toolName);
+            result.setToolCallId(toolCall.getId());
+            request.getMessages().add(result);
         }
     }
 
