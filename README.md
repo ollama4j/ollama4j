@@ -69,7 +69,7 @@ _Find more details on the **[website](https://ollama4j.github.io/ollama4j/)**._
 
 - **Text generation**: Single-turn `generate` with optional streaming and advanced options
 - **Chat**: Multi-turn chat with conversation history and roles
-- **Tool/function calling**: Built-in tool invocation via annotations and tool specs
+- **Tool/function calling**: Built-in tool invocation via annotations and tool specs, with [tool names and call IDs on chat results](docs/docs/apis-generate/chat-with-tools.md#matching-results-to-tool-calls)
 - **MCP tool calling**: Call external tools via MCP protocol
 - **Reasoning/thinking modes**: Generate and chat with “thinking” outputs where supported
 - **Image inputs (multimodal)**: Generate with images as inputs where models support vision
