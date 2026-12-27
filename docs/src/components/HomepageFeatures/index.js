@@ -36,7 +36,7 @@ const UsageList = [
   {
     title: 'Datafaker',
     Svg: require('@site/static/img/datafaker.svg').default,
-    link: 'https://www.datafaker.net/',
+    link: 'https://github.com/datafaker-net/datafaker-experimental/tree/main/ollama-api',
     description: (
       <>
         A powerful fake data generation library designed for JVM programs, offering over 200 data providers to easily create realistic and diverse datasets within minutes.
@@ -45,26 +45,14 @@ const UsageList = [
     imageSize: '20%',
   },
   {
-    title: 'Katie',
-    Svg: require('@site/static/img/katie_logo_v3.svg').default,
-    link: 'https://katie.qa/home',
+    title: 'Vaadin Web UI',
+    icon: '🖥️',
+    link: 'https://github.com/TEAMPB/ollama4j-vaadin-ui',
     description: (
       <>
-        An Open Source AI-based question-answering platform that helps companies and organizations make their private domain knowledge accessible and useful to their employees and customers.
+        UI-Tester for interactions with Ollama via ollama4j.
       </>
     ),
-    imageSize: '30%',
-  },
-  {
-    title: 'AI Player',
-    Svg: require('@site/static/img/ai-player.svg').default,
-    link: 'https://modrinth.com/mod/ai-player',
-    description: (
-      <>
-        A minecraft mod which aims to add a "second player" into the game which will actually be intelligent.
-      </>
-    ),
-    imageSize: '15%',
   },
   {
     title: 'Ollama Translator Plugin',
@@ -72,10 +60,31 @@ const UsageList = [
     link: 'https://github.com/liebki/ollama-translator',
     description: (
       <>
-        A minecraft 1.21 spigot plugin allows to easily break language barriers by using ollama on the server to translate all messages into a specfic target language.
+        A Minecraft 1.20.6 Spigot plugin that translates all messages into a specific target language via Ollama.
       </>
     ),
     imageSize: '20%',
+  },
+  {
+    title: 'AI Player',
+    Svg: require('@site/static/img/ai-player.svg').default,
+    link: 'https://modrinth.com/mod/ai-player',
+    description: (
+      <>
+        A Minecraft mod that adds an intelligent &ldquo;second player&rdquo; to the game.
+      </>
+    ),
+    imageSize: '15%',
+  },
+  {
+    title: 'Ollama4j Web UI',
+    icon: '🌐',
+    link: 'https://github.com/ollama4j/ollama4j-web-ui',
+    description: (
+      <>
+        A web UI for Ollama written in Java using Spring Boot, Vaadin, and Ollama4j.
+      </>
+    ),
   },
   {
     title: 'JnsCLI',
@@ -83,21 +92,180 @@ const UsageList = [
     link: 'https://github.com/mirum8/jnscli',
     description: (
       <>
-        JnsCLI is a command-line tool for Jenkins, allowing you to manage jobs, builds, and configurations directly from the terminal. It also features AI-powered error analysis for quick troubleshooting.
+        A command-line tool for Jenkins that manages jobs, builds, and configurations directly from the terminal, with AI-powered error analysis.
       </>
     ),
     imageSize: '20%',
   },
   {
-    title: 'Featured in a Research Article on AI-Assisted Code Optimization',
+    title: 'Katie Backend',
+    Svg: require('@site/static/img/katie_logo_v3.svg').default,
+    link: 'https://github.com/wyona/katie-backend',
+    description: (
+      <>
+        An open-source AI-based question-answering platform for accessing private domain knowledge.
+      </>
+    ),
+    imageSize: '30%',
+  },
+  {
+    title: 'TeleLlama3 Bot',
+    icon: '🤖',
+    link: 'https://git.hiast.edu.sy/mohamadbashar.disoki/telellama3-bot',
+    description: (
+      <>
+        A question-answering Telegram bot powered by Ollama4j.
+      </>
+    ),
+  },
+  {
+    title: 'moqui-wechat',
+    icon: '💬',
+    link: 'https://github.com/heguangyong/moqui-wechat',
+    description: (
+      <>
+        A moqui-wechat component integrating Ollama4j.
+      </>
+    ),
+  },
+  {
+    title: 'B4X',
+    icon: '🛠️',
+    link: 'https://www.b4x.com/android/forum/threads/ollama4j-library-pnd_ollama4j-your-local-offline-llm-like-chatgpt.165003/',
+    description: (
+      <>
+        A set of simple and powerful RAD tools for Desktop and Server development with an Ollama4j wrapper library.
+      </>
+    ),
+  },
+  {
+    title: 'Research Article — NIH / NCBI',
     Svg: require('@site/static/img/pmc-logo.svg').default,
     link: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11750896/',
     description: (
       <>
-        Ollama4j was used in a research article – “Large Language Model Based Mutations in Genetic Improvement” (PubMed Central).
+        <em>Large language model based mutations in genetic improvement</em> — published on the National Library of Medicine (PubMed Central).
       </>
     ),
     imageSize: '50%',
+  },
+  {
+    title: 'renaime',
+    icon: '🖼️',
+    link: 'https://devpost.com/software/renaime',
+    description: (
+      <>
+        A LLaVa-powered tool that automatically renames image files having messy file names.
+      </>
+    ),
+  },
+  {
+    title: 'M.Sc. Thesis — Aalto University',
+    icon: '🎓',
+    link: 'https://aaltodoc.aalto.fi/bitstreams/d51d1096-89d2-4086-8b46-d7e75ef963f6/download',
+    description: (
+      <>
+        <em>Large language models in reverse engineering for annotating decompiled code</em> — implements a Ghidra extension using LLMs via ollama4j for malware analysis and vulnerability research. By Olli Pasanen, Feb 2025.
+      </>
+    ),
+  },
+  {
+    title: 'Research Article — Springer',
+    icon: '📄',
+    link: 'https://link.springer.com/article/10.1007/s10515-025-00531-7',
+    description: (
+      <>
+        <em>Enhancing search-based testing with LLMs for finding bugs in system simulators</em> — introduces SearchSYS, using LLMs via ollama4j to fuzz-test the gem5 CPU simulator, discovering 21 new bugs (<em>Automated Software Engineering</em>, July 2025).
+      </>
+    ),
+  },
+  {
+    title: 'Future AGI — TraceAI',
+    icon: '📊',
+    link: 'https://docs.futureagi.com/docs/integrations/traceai/java/llm-providers/',
+    description: (
+      <>
+        An LLM observability platform providing <code>TracedOllamaAPI</code>, a tracing wrapper around ollama4j for capturing chat and embedding spans in Java applications.
+      </>
+    ),
+  },
+  {
+    title: '🏆 Apache Flink Agents',
+    icon: '🏆',
+    link: 'https://github.com/apache/flink-agents',
+    description: (
+      <>
+        <strong>Apache Flink Agents</strong> is an official Apache Software Foundation Agentic AI framework built on Apache Flink, where Ollama4j powers the Ollama chat-model provider.
+      </>
+    ),
+  },
+];
+
+const FeaturedTalks = [
+  {
+    title: 'Tame Your Llama: Run AI in Java — JNation (Lutske de Leeuw)',
+    embedUrl: 'https://www.youtube.com/embed/XvmGqpzepDM?start=966',
+  },
+  {
+    title: 'Groovy and AI — Community Over Code Glasgow 2026',
+    embedUrl: 'https://www.youtube.com/embed/E-zUXtKaZLs?start=2025',
+  },
+  {
+    title: 'Caching for Agentic Java Systems — JavaOne 2026 (Dmitry Polyakovsky)',
+    embedUrl: 'https://www.youtube.com/embed/YPxMiaXToWs?start=2695',
+  },
+];
+
+const ArticlesAndMentions = [
+  {
+    title: 'Running LLM locally using Java',
+    label: 'Article by Stephan Janssen (LinkedIn)',
+    url: 'https://www.linkedin.com/pulse/running-llm-locally-using-java-stephan-janssen-g4mue',
+  },
+  {
+    title: 'Java library announcement',
+    label: 'Post by Markus Klenke (LinkedIn)',
+    url: 'https://www.linkedin.com/posts/markus-klenke-61041086_github-amithkoujalgiollama4j-java-library-activity-7166431630939639808-JyEH',
+  },
+  {
+    title: 'Tame Your Llama: Run AI in Java',
+    links: [
+      { label: '🎤 JNation Talk: Presented by Lutske de Leeuw', url: 'https://youtu.be/XvmGqpzepDM?t=966' },
+      { label: '📝 In-depth Forum Article', url: 'https://javapro.io/2025/10/15/tame-your-llama-run-ai-in-java/' },
+      { label: '🐦 Announcement on X (Twitter)', url: 'https://x.com/JAVAPROmagazin/status/1978347624265646211' },
+    ],
+  },
+  {
+    title: 'First Conversation with Deepseek Model',
+    label: 'Post by Ghaffar Mallah (LinkedIn)',
+    url: 'https://www.linkedin.com/posts/ghaffarmallah_ok-ai-i-finally-see-you-with-deepseek-hype-activity-7290019964533526529-G5cq',
+  },
+  {
+    title: 'From Llamas to Lightsabers: AI in Java',
+    label: 'Post by Lutske (LinkedIn)',
+    url: 'https://www.linkedin.com/posts/lutske_utrechtjug-tameyourllama-java-activity-7386315122748706816-6A_j',
+  },
+  {
+    title: 'LlamaFX Project',
+    label: 'LinkedIn post by William Antônio Siqueira',
+    url: 'https://www.linkedin.com/posts/william-ant%C3%B4nio-siqueira-968bba14_yesterday-i-started-a-pet-project-to-test-activity-7311293892551712768-hWcD',
+  },
+  {
+    title: 'Exploring AI with Groovy™',
+    links: [
+      { label: 'LinkedIn post by Paul William King', url: 'https://www.linkedin.com/posts/paulwilliamking_embabel-groovylang-ollama4j-activity-7383995871564226561-ZHzt' },
+      { label: 'Groovy blog', url: 'https://groovy.apache.org/blog/groovy-ai' },
+    ],
+  },
+  {
+    title: 'Groovy and AI',
+    label: '🎤 Community Over Code Glasgow 2026 (from 33:45)',
+    url: 'https://www.youtube.com/watch?v=E-zUXtKaZLs&t=2025s',
+  },
+  {
+    title: 'Caching for Agentic Java Systems: Internal, Distributed, and Semantic',
+    label: '🎤 JavaOne 2026, by Dmitry Polyakovsky (from 44:55)',
+    url: 'https://www.youtube.com/watch?v=YPxMiaXToWs&t=2695s',
   },
 ];
 
@@ -121,11 +289,26 @@ function Feature({ Svg, title, description }) {
   );
 }
 
-function Usage({ Svg, title, description, link, imageSize }) {
+function Usage({ Svg, icon, title, description, link, imageSize }) {
   return (
-    <div className={clsx('col col--4')}>
+    <div className={clsx('col col--4')} style={{ marginBottom: '2rem' }}>
       <div className="text--center">
-        <Svg className={styles.featureSvg} role="img" style={{ width: imageSize }} />
+        {Svg ? (
+          <Svg className={styles.featureSvg} role="img" style={{ width: imageSize }} />
+        ) : (
+          <div
+            style={{
+              height: '200px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '4rem',
+            }}
+            aria-hidden="true"
+          >
+            {icon || '🚀'}
+          </div>
+        )}
       </div>
       <div className="text--center padding-horiz--md">
         <Heading as="h3" style={{ color: 'red' }}>
@@ -156,27 +339,69 @@ export default function HomepageFeatures() {
         </div>
       </section>
       <section className={styles.features} style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
-      <div className="container">
-        <div style={{ fontSize: '20px', fontWeight: 'bold', display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '1rem' }}>
-          Featured Talk: Ollama4j at JNation
+        <div className="container">
+          <div style={{ fontSize: '20px', fontWeight: 'bold', display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '1.5rem' }}>
+            Featured Talks
+          </div>
+          <div className="row">
+            {FeaturedTalks.map((talk, idx) => (
+              <div key={idx} className={clsx('col col--4')} style={{ marginBottom: '1.5rem' }}>
+                <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', borderRadius: '12px' }}>
+                  <iframe
+                    src={talk.embedUrl}
+                    title={talk.title}
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', borderRadius: '12px' }}
+                  ></iframe>
+                </div>
+                <p className="text--center" style={{ marginTop: '0.75rem', fontWeight: 500 }}>
+                  {talk.title}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <iframe
-            width="720"
-            height="405"
-            src="https://www.youtube.com/embed/XvmGqpzepDM?start=966"
-            title="JNation Talk: Presented by Lutske de Leeuw"
-            frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            style={{ maxWidth: '100%', borderRadius: '12px' }}
-          ></iframe>
+      </section>
+      <section className={styles.features} style={{ paddingTop: '1rem', paddingBottom: '2rem' }}>
+        <div className="container">
+          <div style={{ fontSize: '20px', fontWeight: 'bold', display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '1rem' }}>
+            Articles &amp; Community Mentions
+          </div>
+          <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+            <ul>
+              {ArticlesAndMentions.map((item, idx) => (
+                <li key={idx} style={{ marginBottom: '0.5rem' }}>
+                  <strong>{item.title}</strong>
+                  {item.url && (
+                    <>
+                      {' '}—{' '}
+                      <a href={item.url} target="_blank" rel="noopener noreferrer">
+                        {item.label}
+                      </a>
+                    </>
+                  )}
+                  {item.links && (
+                    <ul style={{ marginTop: '0.25rem' }}>
+                      {item.links.map((subLink, subIdx) => (
+                        <li key={subIdx}>
+                          <a href={subLink.url} target="_blank" rel="noopener noreferrer">
+                            {subLink.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
       <section className={styles.features}>
         <div className="container">
-          <div style={{ fontSize: '20px', fontWeight: 'bold', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ fontSize: '20px', fontWeight: 'bold', display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '1.5rem' }}>
             Check out who's using Ollama4j
           </div>
           <div className="row">

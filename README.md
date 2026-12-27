@@ -404,6 +404,7 @@ Ollama4j has been featured in a number of articles and community posts—huge th
     <img src="https://img.youtube.com/vi/E-zUXtKaZLs/0.jpg" alt="Groovy and AI — Community Over Code Glasgow 2026"/>
   </a>
 </p>
+
 - **Caching for Agentic Java Systems: Internal, Distributed, and Semantic** — 🎤 [JavaOne 2026, by Dmitry Polyakovsky (from 44:55)](https://www.youtube.com/watch?v=YPxMiaXToWs&t=2695s)
 
 <p align="center">

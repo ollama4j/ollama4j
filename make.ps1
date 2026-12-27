@@ -11,7 +11,7 @@ param(
 $ErrorActionPreference = "Stop"
 $Mvn = if (Test-Path ".\mvnw.cmd") { ".\mvnw.cmd" } else { "mvn" }
 $OllamaData = Join-Path $env:USERPROFILE ".ollama"
-$RemoteHost = if ($env:OLLAMA_REMOTE_HOST) { $env:OLLAMA_REMOTE_HOST } else { "http://192.168.29.224:11434" }
+$RemoteHost = if ($env:OLLAMA_REMOTE_HOST) { $env:OLLAMA_REMOTE_HOST } else { "http://localhost:11434" }
 
 function Apply-Formatting {
     Write-Host "Applying code formatting..."
