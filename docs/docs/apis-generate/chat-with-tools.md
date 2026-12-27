@@ -67,6 +67,12 @@ Ollama ollama = new Ollama("http://localhost:11434");
 ollama.setMaxChatToolCallRetries(5); // only identical repeated calls count toward this limit
 ```
 
+### Tool deduplication and immutable tool lists
+
+When `useTools` is enabled, `chat()` merges the request's tools with the client's registered tools by tool name, adding each registered tool only once. Reusing the same `OllamaChatRequest` across multiple turns (or calling `generate()` with `useTools` enabled) will not duplicate registered tools or invoke them more than once per tool call.
+
+Request tool lists are not mutated in place, so you can safely pass unmodifiable lists such as `List.of(...)` to `withTools(...)`.
+
 ### Tool calls in streaming chat
 
 Tool calls returned across multiple streamed chunks are all preserved and accumulated. If the model spreads tool call data across several streaming chunks, the final `OllamaChatResult` will contain the complete, merged list of tool calls from every chunk.

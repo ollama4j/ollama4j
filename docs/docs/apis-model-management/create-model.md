@@ -58,6 +58,18 @@ ollama.createModel(request, (model, resp) -> {
 });
 ```
 
+## Quantizing a Model
+
+To quantize a model during creation, pass a quantization level string (such as `"int4"`) to `quantize` on `CustomModelRequest`. When omitted or `null` (the default), no quantization is applied.
+
+```java
+CustomModelRequest request = CustomModelRequest.builder()
+        .model("my-quantized-model")
+        .from("llama3")
+        .quantize("int4")
+        .build();
+```
+
 [Read more](https://github.com/ollama/ollama/blob/main/docs/api.md#create-a-model) about custom model creation and the parameters available for model creation.
 
 [//]: # ()
