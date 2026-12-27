@@ -8,7 +8,9 @@
 */
 package io.github.ollama4j.utils;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * Builder class for creating options for Ollama model.
@@ -159,14 +161,17 @@ public class OptionsBuilder {
 
     /**
      * Sets the stop sequences to use. When this pattern is encountered the LLM will stop generating
-     * text and return. Multiple stop patterns may be set by specifying multiple separate `stop`
-     * parameters in a modelfile.
+     * text and return. Multiple stop patterns may be set by calling this method more than once.
      *
-     * @param value The value for the "stop" parameter.
+     * @param value A stop sequence to add to the "stop" parameter.
      * @return The updated OptionsBuilder.
      */
     public OptionsBuilder setStop(String value) {
-        options.getOptionsMap().put("stop", value);
+        @SuppressWarnings("unchecked")
+        List<String> stop =
+                (List<String>)
+                        options.getOptionsMap().computeIfAbsent("stop", key -> new ArrayList<>());
+        stop.add(value);
         return this;
     }
 

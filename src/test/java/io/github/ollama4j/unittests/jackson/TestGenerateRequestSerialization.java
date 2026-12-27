@@ -9,6 +9,7 @@
 package io.github.ollama4j.unittests.jackson;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.ollama4j.models.generate.OllamaGenerateRequest;
 import io.github.ollama4j.utils.OptionsBuilder;
@@ -48,6 +49,17 @@ class TestGenerateRequestSerialization extends AbstractSerializationTest<OllamaG
                 deserialize(jsonRequest, OllamaGenerateRequest.class);
         assertEqualsAfterUnmarshalling(deserializeRequest, req);
         assertEquals(1, deserializeRequest.getOptions().get("mirostat"));
+    }
+
+    @Test
+    void testRequestWithStopSerializesAsArray() {
+        OllamaGenerateRequest req =
+                builder.withPrompt("Some prompt")
+                        .withOptions(new OptionsBuilder().setStop("a").build())
+                        .build();
+
+        String jsonRequest = serialize(req);
+        assertTrue(jsonRequest.contains("\"stop\":[\"a\"]"), jsonRequest);
     }
 
     @Test

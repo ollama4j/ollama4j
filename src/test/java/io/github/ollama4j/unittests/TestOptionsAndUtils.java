@@ -15,6 +15,7 @@ import io.github.ollama4j.utils.OptionsBuilder;
 import io.github.ollama4j.utils.PromptBuilder;
 import io.github.ollama4j.utils.Utils;
 import java.io.File;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -56,13 +57,20 @@ class TestOptionsAndUtils {
         assertEquals(1.2f, (Float) map.get("repeat_penalty"), 0.0001);
         assertEquals(0.7f, (Float) map.get("temperature"), 0.0001);
         assertEquals(42, map.get("seed"));
-        assertEquals("STOP", map.get("stop"));
+        assertEquals(List.of("STOP"), map.get("stop"));
         assertEquals(1.5f, (Float) map.get("tfs_z"), 0.0001);
         assertEquals(256, map.get("num_predict"));
         assertEquals(50, map.get("top_k"));
         assertEquals(0.95f, (Float) map.get("top_p"), 0.0001);
         assertEquals(0.05f, (Float) map.get("min_p"), 0.0001);
         assertEquals(123, map.get("custom_param"));
+    }
+
+    @Test
+    void testOptionsBuilderAppendsStopSequences() {
+        Options options = new OptionsBuilder().setStop("a").setStop("b").build();
+
+        assertEquals(List.of("a", "b"), options.getOptionsMap().get("stop"));
     }
 
     @Test
