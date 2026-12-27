@@ -10,10 +10,12 @@ package io.github.ollama4j.unittests.models.request;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import io.github.ollama4j.models.request.CustomModelFileContentsRequest;
 import io.github.ollama4j.models.request.CustomModelFilePathRequest;
 import io.github.ollama4j.models.request.CustomModelRequest;
 import io.github.ollama4j.models.request.ModelRequest;
+import io.github.ollama4j.utils.Utils;
 import org.junit.jupiter.api.Test;
 
 class TestModelRequest {
@@ -50,6 +52,17 @@ class TestModelRequest {
         assertEquals("model-name", request.getModel());
         assertEquals("base-model", request.getFrom());
         assertTrue(request.getStream());
-        assertFalse(request.getQuantize());
+        assertNull(request.getQuantize());
+    }
+
+    @Test
+    void testCustomModelRequestQuantizeSerialization() throws Exception {
+        CustomModelRequest request = new CustomModelRequest();
+        JsonNode json = Utils.getObjectMapper().readTree(request.toString());
+        assertFalse(json.path("quantize").isBoolean());
+
+        request = CustomModelRequest.builder().quantize("int4").build();
+        json = Utils.getObjectMapper().readTree(request.toString());
+        assertEquals("int4", json.path("quantize").asText());
     }
 }

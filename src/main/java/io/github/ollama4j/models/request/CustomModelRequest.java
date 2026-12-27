@@ -31,11 +31,12 @@ public class CustomModelRequest {
     private Map<String, Object> parameters;
     private List<Object> messages;
     private Boolean stream;
-    private Boolean quantize;
+
+    /** Quantization type to apply when creating the model, or null for none. */
+    private String quantize;
 
     public CustomModelRequest() {
         this.stream = true;
-        this.quantize = false;
     }
 
     @Override
