@@ -111,6 +111,7 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
         StringBuilder thinkingBuffer = new StringBuilder();
         OllamaChatResponseModel ollamaChatResponseModel = null;
         List<OllamaChatToolCalls> wantedToolsForStream = new ArrayList<>();
+        String streamError = null;
 
         try (BufferedReader reader =
                 new BufferedReader(
@@ -122,6 +123,11 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
                             parseResponseAndAddToBuffer(line, responseBuffer, thinkingBuffer);
                     ollamaChatResponseModel =
                             Utils.getObjectMapper().readValue(line, OllamaChatResponseModel.class);
+                    String error = ollamaChatResponseModel.getError();
+                    if (error != null && !error.isBlank()) {
+                        streamError = error;
+                        break;
+                    }
                     if (body.stream
                             && ollamaChatResponseModel.getMessage() != null
                             && ollamaChatResponseModel.getMessage().getToolCalls() != null) {
@@ -151,6 +157,10 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
         if (statusCode != 200) {
             LOG.error("Status code: {}", statusCode);
             throw new OllamaException(responseBuffer.toString());
+        }
+        if (streamError != null) {
+            LOG.error("Error in response stream: {}", streamError);
+            throw new OllamaException(streamError);
         }
         if (!wantedToolsForStream.isEmpty() && ollamaChatResponseModel != null) {
             ollamaChatResponseModel.getMessage().setToolCalls(wantedToolsForStream);

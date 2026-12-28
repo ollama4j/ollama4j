@@ -73,6 +73,24 @@ class TestOllamaChatEndpointCaller {
         assertErrorMessageReported(404);
     }
 
+    @Test
+    void callSyncReportsErrorSentMidStream() throws Exception {
+        String host =
+                startServer(
+                        200,
+                        "{\"message\":{\"role\":\"assistant\",\"content\":\"hi\"},\"done\":false}\n"
+                                + "{\"error\":\"boom\"}\n");
+        OllamaChatEndpointCaller caller = new OllamaChatEndpointCaller(host, null, 10);
+        OllamaChatRequest request =
+                OllamaChatRequest.builder()
+                        .withModel("llama3")
+                        .withMessage(OllamaChatMessageRole.USER, "hi")
+                        .withStreaming();
+
+        OllamaException e = assertThrows(OllamaException.class, () -> caller.callSync(request));
+        assertEquals("boom", e.getMessage());
+    }
+
     private void assertErrorMessageReported(int statusCode) throws Exception {
         String host = startServer(statusCode, "{\"error\":\"server busy, please try again\"}\n");
         OllamaChatEndpointCaller caller = new OllamaChatEndpointCaller(host, null, 10);

@@ -114,10 +114,15 @@ public class OllamaGenerateEndpointCaller extends OllamaEndpointCaller {
                 } else {
                     boolean finished =
                             parseResponseAndAddToBuffer(line, responseBuffer, thinkingBuffer);
+                    OllamaGenerateResponseModel part =
+                            Utils.getObjectMapper()
+                                    .readValue(line, OllamaGenerateResponseModel.class);
+                    if (part.getError() != null && !part.getError().isBlank()) {
+                        LOG.error("Error in response stream: {}", part.getError());
+                        throw new OllamaException(part.getError());
+                    }
                     if (finished) {
-                        ollamaGenerateResponseModel =
-                                Utils.getObjectMapper()
-                                        .readValue(line, OllamaGenerateResponseModel.class);
+                        ollamaGenerateResponseModel = part;
                         break;
                     }
                 }

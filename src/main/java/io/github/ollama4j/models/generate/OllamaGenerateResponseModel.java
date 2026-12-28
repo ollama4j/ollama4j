@@ -29,4 +29,5 @@ public class OllamaGenerateResponseModel {
     private @JsonProperty("eval_count") Integer evalCount;
     private String response;
     private String thinking;
+    private String error;
 }
