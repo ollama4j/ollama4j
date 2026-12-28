@@ -14,6 +14,7 @@ import com.sun.net.httpserver.HttpServer;
 import io.github.ollama4j.exceptions.OllamaException;
 import io.github.ollama4j.models.chat.OllamaChatMessageRole;
 import io.github.ollama4j.models.chat.OllamaChatRequest;
+import io.github.ollama4j.models.chat.OllamaChatResult;
 import io.github.ollama4j.models.request.OllamaChatEndpointCaller;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -71,6 +72,35 @@ class TestOllamaChatEndpointCaller {
     @Test
     void callSyncStillReportsErrorMessageForNotFound() throws Exception {
         assertErrorMessageReported(404);
+    }
+
+    @Test
+    void callSyncStreamKeepsResponseTextOfChunkContainingBothThinkingAndResponse() throws Exception {
+        String streamedBody =
+                String.join(
+                        "\n",
+                        "{\"model\":\"llama3\",\"created_at\":\"2025-01-01T00:00:00Z\","
+                                + "\"message\":{\"role\":\"assistant\",\"thinking\":\"let me think\"},\"done\":false}",
+                        "{\"model\":\"llama3\",\"created_at\":\"2025-01-01T00:00:00Z\","
+                                + "\"message\":{\"role\":\"assistant\",\"thinking\":\" carefully\",\"content\":\"Hello\"},\"done\":false}",
+                        "{\"model\":\"llama3\",\"created_at\":\"2025-01-01T00:00:00Z\","
+                                + "\"message\":{\"role\":\"assistant\",\"content\":\" world\"},\"done\":false}",
+                        "{\"model\":\"llama3\",\"created_at\":\"2025-01-01T00:00:00Z\","
+                                + "\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"done\":true}",
+                        "");
+        String host = startServer(200, streamedBody);
+        OllamaChatEndpointCaller caller = new OllamaChatEndpointCaller(host, null, 10);
+        OllamaChatRequest request =
+                OllamaChatRequest.builder()
+                        .withModel("llama3")
+                        .withMessage(OllamaChatMessageRole.USER, "hi")
+                        .withStreaming()
+                        .build();
+
+        OllamaChatResult result = caller.callSync(request);
+
+        assertEquals("Hello world", result.getResponse());
+        assertEquals("let me think carefully", result.getThinking());
     }
 
     private void assertErrorMessageReported(int statusCode) throws Exception {
