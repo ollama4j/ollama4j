@@ -39,6 +39,10 @@ scene, and diverse population.
 
 ### Chat with thinking model and receive the thinking and response tokens streamed
 
+A streamed chunk can contain both thinking and response text. The thinking and response
+callbacks each receive their part of that chunk, and the completed response message
+contains both accumulated fields.
+
 <CodeEmbed src="https://raw.githubusercontent.com/ollama4j/ollama4j-examples/refs/heads/main/src/main/java/io/github/ollama4j/examples/ChatStreamingWithThinkingExample.java" />
 
 You will get a response similar to:

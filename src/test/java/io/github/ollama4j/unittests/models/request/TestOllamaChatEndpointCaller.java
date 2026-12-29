@@ -99,8 +99,8 @@ class TestOllamaChatEndpointCaller {
 
         OllamaChatResult result = caller.callSync(request);
 
-        assertEquals("Hello world", result.getResponse());
-        assertEquals("let me think carefully", result.getThinking());
+        assertEquals("Hello world", result.getResponseModel().getMessage().getResponse());
+        assertEquals("let me think carefully", result.getResponseModel().getMessage().getThinking());
     }
 
     private void assertErrorMessageReported(int statusCode) throws Exception {
