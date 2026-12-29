@@ -73,7 +73,8 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
             if (message != null) {
                 if (message.getThinking() != null) {
                     thinkingBuffer.append(message.getThinking());
-                } else {
+                }
+                if (message.getResponse() != null) {
                     responseBuffer.append(message.getResponse());
                 }
                 if (tokenHandler != null) {
