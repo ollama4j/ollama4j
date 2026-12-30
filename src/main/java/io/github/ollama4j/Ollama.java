@@ -1120,6 +1120,9 @@ public class Ollama {
      * Sends a chat request to a model using an {@link OllamaChatRequest} and sets up streaming
      * response. This can be constructed using an {@link OllamaChatRequest#builder()}.
      *
+     * <p>With {@code request.withUseTools(false)}, only tools supplied on the request are sent.
+     * The first assistant response is returned without executing any tool calls.
+     *
      * <p>Note: the OllamaChatRequestModel#getStream() property is not implemented.
      *
      * @param request request object to be sent to the server
@@ -1134,11 +1137,11 @@ public class Ollama {
             OllamaChatEndpointCaller requestCaller =
                     new OllamaChatEndpointCaller(host, auth, requestTimeoutSeconds);
 
-            // only add tools if tools flag is set
-            if (request.isUseTools()) {
-                request.setTools(mergeRegisteredTools(request.getTools()));
+            if (!request.isUseTools()) {
+                return executeChatCall(requestCaller, request, tokenHandler);
             }
 
+            request.setTools(mergeRegisteredTools(request.getTools()));
             OllamaChatResult result = executeChatCall(requestCaller, request, tokenHandler);
 
             // check if toolCallIsWanted
