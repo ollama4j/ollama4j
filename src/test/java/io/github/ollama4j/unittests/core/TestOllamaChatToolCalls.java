@@ -112,6 +112,59 @@ class TestOllamaChatToolCalls {
     }
 
     @Test
+    void manualChatReturnsToolCallsWithoutInvokingRequestTools() throws Exception {
+        List<String> invocations = new ArrayList<>();
+        int[] requests = {0};
+        OllamaChatRequest request =
+                OllamaChatRequest.builder()
+                        .withModel("m")
+                        .withMessage(OllamaChatMessageRole.USER, "go")
+                        .withTools(List.of(tool("lookup", invocations)))
+                        .withUseTools(false);
+        OllamaChatResult result =
+                withFakeServer(
+                        List.of(toolCallResponse("lookup", "{\"page\":2}"), FINAL_RESPONSE),
+                        requests,
+                        ollama -> ollama.chat(request, null));
+
+        assertEquals(List.of(), invocations);
+        assertEquals(1, requests[0]);
+        assertEquals(2, result.getChatHistory().size());
+        OllamaChatMessage reply = result.getResponseModel().getMessage();
+        assertEquals("assistant", reply.getRole().getRoleName());
+        assertEquals("lookup", reply.getToolCalls().get(0).getFunction().getName());
+        assertEquals(2, reply.getToolCalls().get(0).getFunction().getArguments().get("page"));
+    }
+
+    @Test
+    void manualStreamingChatReturnsToolCallsWithoutLocalFunctions() throws Exception {
+        Tools.Tool spec =
+                Tools.Tool.builder()
+                        .toolSpec(Tools.ToolSpec.builder().name("lookup").build())
+                        .build();
+        OllamaChatRequest request =
+                OllamaChatRequest.builder()
+                        .withModel("m")
+                        .withMessage(OllamaChatMessageRole.USER, "go")
+                        .withTools(List.of(spec))
+                        .withUseTools(false);
+        String chunks =
+                """
+                {"model":"m","done":false,"message":{"role":"assistant","content":"",\
+                "tool_calls":[{"id":"call_1","function":{"name":"lookup","arguments":{}}}]}}
+                {"model":"m","done":true,"message":{"role":"assistant","content":""}}
+                """;
+        int[] requests = {0};
+        OllamaChatResult result =
+                withFakeServer(
+                        List.of(chunks), requests, ollama -> ollama.chat(request, token -> {}));
+
+        assertEquals(1, requests[0]);
+        assertEquals(
+                "call_1", result.getResponseModel().getMessage().getToolCalls().get(0).getId());
+    }
+
+    @Test
     void distinctToolCallsAreNotCountedAsRetries() throws Exception {
         List<String> invocations = new ArrayList<>();
         List<Tools.Tool> tools = new ArrayList<>();
