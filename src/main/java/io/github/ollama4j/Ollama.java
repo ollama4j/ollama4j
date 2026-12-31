@@ -867,7 +867,7 @@ public class Ollama {
             String jsonData = Utils.getObjectMapper().writeValueAsString(modelRequest);
             HttpClient httpClient = HttpClient.newHttpClient();
             HttpRequest request =
-                    HttpRequest.newBuilder(new URI(this.host + url))
+                    getRequestBuilderDefault(new URI(this.host + url))
                             .header(
                                     Constants.HttpConstants.HEADER_KEY_ACCEPT,
                                     Constants.HttpConstants.APPLICATION_JSON)
@@ -957,12 +957,9 @@ public class Ollama {
             String jsonData = Utils.getObjectMapper().writeValueAsString(request);
             HttpClient httpClient = HttpClient.newHttpClient();
             HttpRequest httpRequest =
-                    HttpRequest.newBuilder(new URI(this.host + url))
+                    getRequestBuilderDefault(new URI(this.host + url))
                             .header(
                                     Constants.HttpConstants.HEADER_KEY_ACCEPT,
-                                    Constants.HttpConstants.APPLICATION_JSON)
-                            .header(
-                                    Constants.HttpConstants.HEADER_KEY_CONTENT_TYPE,
                                     Constants.HttpConstants.APPLICATION_JSON)
                             .POST(HttpRequest.BodyPublishers.ofString(jsonData))
                             .build();
